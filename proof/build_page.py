@@ -59,8 +59,11 @@ chapter_html = "".join(
     f'<button data-marker="{i}"><span class="t">{int(c["offset"]) // 60}:{int(c["offset"]) % 60:02d}</span>{e(c["label"])}</button>'
     for i, c in enumerate(chapters))
 
+AREA = {"Setup": "tend init · doctor", "Shell": "tend shell", "Daily": "tend d", "Capture": "tend + · . · ls · x",
+        "Til": "tend t", "Meetings": "tend m", "Projects": "tend p · l", "Shared": "tend s · decide",
+        "Dashboard": "tend", "Weekly": "tend w", "Find": "tend f", "Plumbing": "colour · git · templates"}
 test_rows = "".join(
-    f'<tr><td class="g">{e(r["group"])}</td><td>{e(r["claim"])}</td><td>{e(r["expected"])}</td>'
+    f'<tr><td class="g"><code>{e(AREA.get(r["group"], r["group"]))}</code></td><td>{e(r["claim"])}</td><td>{e(r["expected"])}</td>'
     f'<td class="num">{"as expected" if r["status"] == "PASS" else e(r["detail"][:200])} · {r["seconds"]} s</td><td>{chip(r["status"])}</td></tr>'
     for r in tests["rows"])
 
@@ -185,7 +188,7 @@ details li{{color:var(--cap);margin:6px 0}}
 
 <h2>End-to-end checks</h2>
 <p class="sub">{tests['ran']} tests in <code>tests/test_e2e.py</code>, each running the real <code>tend</code> in a subprocess against a fresh seeded folder. Several are failure cases: bad numbers, unknown and ambiguous names, bad health values, no answer, no clipboard, a broken template.</p>
-<div class="tbl"><table><thead><tr><th>Area</th><th>Claim</th><th>Expected (written first)</th><th>Measured</th><th>Verdict</th></tr></thead><tbody>{test_rows}</tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Command</th><th>Claim</th><th>Expected (written first)</th><th>Measured</th><th>Verdict</th></tr></thead><tbody>{test_rows}</tbody></table></div>
 
 <h2 id="screens">Annotated screenshots, in run order</h2>
 <p class="sub">Rendered from <code>tmux capture-pane -e</code> at the moment of each claim. Boxes are placed by searching the captured text.</p>
