@@ -425,6 +425,7 @@ class Notes:
         p = self.root / ".tend" / "state.json"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(st, indent=1, sort_keys=True))
+        self.changed = True
 
     def editor(self):
         return str(self.cfg.get("editor") or os.environ.get("VISUAL") or os.environ.get("EDITOR") or "")
@@ -1841,7 +1842,7 @@ def tilde(p):
 
 
 def cmd_init(n, args):
-    d = Path(os.path.expanduser(args[0])) if args else n.root
+    d = (Path(os.path.expanduser(args[0])) if args else n.root).resolve()
     existed = [f for f in FOLDERS if (d / f).is_dir()]
     for f in FOLDERS:
         (d / f).mkdir(parents=True, exist_ok=True)

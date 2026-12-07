@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tend — mockup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0;background:#0B0D10;color:#E6E3DA;font-family:Inter, system-ui, -apple-system, 'Segoe UI', sans-serif}
+a{color:#7CB7FF}a:hover{color:#B3D4FF}
+.cur{display:inline-block;width:0.6em;height:1.15em;background:#E6E3DA;vertical-align:-0.2em;animation:tend-blink 1.1s steps(1) infinite}
+@keyframes tend-blink{50%{opacity:0}}
+.wrap{max-width:1320px;margin:0 auto;padding:40px 20px 80px}
+header h1{font-family:'Space Grotesk', Inter, system-ui, sans-serif;font-size:40px;margin:0 0 8px}
+header p{color:#B4B9C3;font-size:17px;line-height:1.6;max-width:760px;margin:0 0 14px}
+nav{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;font-size:14px;line-height:2;color:#8D94A1}
+section{margin-top:56px}
+section h2{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;font-size:14px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px}
+section h2 a{color:#8D94A1;text-decoration:none}
+.frame{position:relative;overflow:hidden;border-radius:12px;border:1px solid #1E2229}
+.frame>.board{position:absolute;top:0;left:0;transform-origin:0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>tend — mockup</h1>
+<p>The 11 screens designed before tend was built. The tool now exists and does what they show: see the <a href="../proof/">end-to-end proof</a> and the <a href="https://github.com/carbonscott/tend">repo</a>. Two screens are clickable: the daily carry-over and the weekly review.</p>
+<nav><a href="#overview">overview</a> · <a href="#setup">setup</a> · <a href="#today">today</a> · <a href="#daily">daily</a> · <a href="#capture">capture</a> · <a href="#til">til</a> · <a href="#meeting">meeting</a> · <a href="#projects">projects</a> · <a href="#shared">shared</a> · <a href="#weekly">weekly</a> · <a href="#find">find</a></nav>
+</header>
+<section id="overview"><h2><a href="#overview">Overview</a></h2><div class="frame" data-w="1200" data-h="1130"><div class="board" style="width: 1200px"><div style="width: 1200px; height: 1130px; box-sizing: border-box; padding: 64px; display: flex; flex-direction: column; gap: 44px; background-color: #0E1014; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #E6E3DA">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 16px; max-width: 680px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #F2B45A">A notes CLI · plain markdown</p>
+<h1 style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 84px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; color: #F4F2EC"><span style="color: #F2B45A">›</span> tend<span class="cur" aria-hidden="true"></span></h1>
+<p style="margin: 0; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-size: 32px; line-height: 1.2; font-weight: 500; color: #F4F2EC">Notes that sort themselves by how long they live.</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">One command for your daily list, meetings, projects, team status and the things you learn. Every note is a markdown file in a folder you own.</p>
+</div>
+<div style="width: 320px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; padding: 22px; border: 1px solid #2A2F38; border-radius: 12px; background: #15181E">
+<p style="margin: 0; font-size: 14px; color: #B4B9C3">Every command has a one-letter form. Turn on shell shortcuts and drop the <code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #E6E3DA">tend</code> too:</p>
+<code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #7CB7FF">eval "$(tend shell zsh)"</code>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">d</code><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">t &quot;…&quot;</code><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">m &quot;…&quot;</code><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">w</code><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">f</code></div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 430px minmax(0, 1fr); gap: 64px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0 0 4px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #8D94A1">Five note types, five lifespans</h2>
+<div style="display: grid; grid-template-columns: 32px 76px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 44px">
+<span style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid #F2B45A; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 15px; color: #F2B45A">d</span>
+<span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; color: #E6E3DA">daily</span>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 8px; width: 10%; border-radius: 4px; background: #F2B45A"></div><span style="font-size: 13px; color: #8D94A1">lives for days</span></div>
+</div><div style="display: grid; grid-template-columns: 32px 76px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 44px">
+<span style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid #7CB7FF; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 15px; color: #7CB7FF">m</span>
+<span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; color: #E6E3DA">meeting</span>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 8px; width: 27%; border-radius: 4px; background: #7CB7FF"></div><span style="font-size: 13px; color: #8D94A1">lives for weeks</span></div>
+</div><div style="display: grid; grid-template-columns: 32px 76px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 44px">
+<span style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid #7FD49B; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 15px; color: #7FD49B">p</span>
+<span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; color: #E6E3DA">project</span>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 8px; width: 52%; border-radius: 4px; background: #7FD49B"></div><span style="font-size: 13px; color: #8D94A1">lives for months</span></div>
+</div><div style="display: grid; grid-template-columns: 32px 76px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 44px">
+<span style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid #FF9A9A; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 15px; color: #FF9A9A">s</span>
+<span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; color: #E6E3DA">shared</span>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 8px; width: 76%; border-radius: 4px; background: #FF9A9A"></div><span style="font-size: 13px; color: #8D94A1">lives for the project's life</span></div>
+</div><div style="display: grid; grid-template-columns: 32px 76px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 44px">
+<span style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid #C3A6FF; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; font-size: 15px; color: #C3A6FF">t</span>
+<span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; color: #E6E3DA">til</span>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 8px; width: 100%; border-radius: 4px; background: linear-gradient(90deg, #C3A6FF 70%, rgba(195,166,255,0))"></div><span style="font-size: 13px; color: #8D94A1">lives for forever</span></div>
+</div>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">Short-lived notes feed long-lived ones. Action items flow into dailies, dailies grow into projects, and surprises become TILs.</p>
+</div>
+<div style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 8px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #8D94A1">Every screen in this mockup</h2>
+<a href="#today" style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 20px; align-items: center; gap: 16px; min-height: 46px; border-bottom: 1px solid #23272F; text-decoration: none"><span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; color: #E6E3DA">tend</span><span style="font-size: 15px; color: #B4B9C3">Today at a glance</span><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">→</span></a>
+<a href="#daily" style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 20px; align-items: center; gap: 16px; min-height: 46px; border-bottom: 1px solid #23272F; text-decoration: none"><span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; color: #E6E3DA">tend d</span><span style="font-size: 15px; color: #B4B9C3">Today's daily, with yesterday carried in</span><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">→</span></a>
+<a href="#capture" style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 20px; align-items: center; gap: 16px; min-height: 46px; border-bottom: 1px solid #23272F; text-decoration: none"><span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; color: #E6E3DA">tend + · tend .</span><span style="font-size: 15px; color: #B4B9C3">Capture a task or a log line from anywhere</span><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">→</span></a>
+<a href="#til" style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 20px; align-items: center; gap: 16px; min-height: 46px; border-bottom: 1px solid #23272F; text-decoration: none"><span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; color: #E6E3DA">tend t &quot;…&quot;</span><span style="font-size: 15px; color: #B4B9C3">A TIL, with its title checked as a claim</span><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">→</span></a>
+<a href="#meeting" style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 20px; align-items: center; gap: 16px; min-height: 46px; border-bottom: 1px solid #23272F; text-decoration: none"><span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; color: #E6E3DA">tend m &quot;…&quot;</span><span style="font-size: 15px; color: #B4B9C3">Meeting notes that route their action items</span><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">→</span></a>
+<a href="#projects" style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 20px; align-items: center; gap: 16px; min-height: 46px; border-bottom: 1px solid #23272F; text-decoration: none"><span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; color: #E6E3DA">tend p · tend l</span><span style="font-size: 15px; color: #B4B9C3">Projects, next actions and logs</span><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">→</span></a>
+<a href="#shared" style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 20px; align-items: center; gap: 16px; min-height: 46px; border-bottom: 1px solid #23272F; text-decoration: none"><span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; color: #E6E3DA">tend s</span><span style="font-size: 15px; color: #B4B9C3">The team tracker, in your terminal</span><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">→</span></a>
+<a href="#weekly" style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 20px; align-items: center; gap: 16px; min-height: 46px; border-bottom: 1px solid #23272F; text-decoration: none"><span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; color: #E6E3DA">tend w</span><span style="font-size: 15px; color: #B4B9C3">The Friday review, one step at a time</span><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">→</span></a>
+<a href="#find" style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 20px; align-items: center; gap: 16px; min-height: 46px; border-bottom: 1px solid #23272F; text-decoration: none"><span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; color: #E6E3DA">tend f</span><span style="font-size: 15px; color: #B4B9C3">Search every note by words, type or tag</span><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">→</span></a>
+<a href="#setup" style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 20px; align-items: center; gap: 16px; min-height: 46px; border-bottom: 1px solid #23272F; text-decoration: none"><span style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; color: #E6E3DA">tend init</span><span style="font-size: 15px; color: #B4B9C3">Install, config and one-letter shortcuts</span><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">→</span></a>
+</div>
+</div>
+</div></div></div></section><section id="setup"><h2><a href="#setup">tend init · install and shortcuts</a></h2><div class="frame" data-w="1280" data-h="880"><div class="board" style="width: 1280px"><div style="width: 1280px; height: 880px; box-sizing: border-box; padding: 56px; display: flex; gap: 48px; background-color: #0E1014; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #E6E3DA">
+<div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #E6E3DA">setup · about a minute</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-size: 34px; line-height: 1.1; font-weight: 700; color: #F4F2EC; text-wrap: balance">One file to install, plain folders to keep</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">tend is a single script. Point it at a folder and it creates the five note folders and their templates, or adopts the ones you already have.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend init ~/notes</code></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend doctor</code></div></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: #C9CDD5">
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #E6E3DA">›</span><span>Shortcuts are opt-in, and tend skips any name your shell already uses.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #E6E3DA">›</span><span>Templates are plain markdown in templates/. Change one and every new note follows it.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #E6E3DA">›</span><span>Turn on autocommit and git keeps the history of every note.</span></li>
+</ul>
+<a href="#overview" style="margin-top: auto; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; text-decoration: none">← all screens</a>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #15181E; border: 1px solid #2A2F38; border-radius: 14px; box-shadow: 0 32px 80px rgba(0,0,0,0.55); overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #1A1D24; border-bottom: 1px solid #252A32"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span style="flex: 1; text-align: center; margin-right: 52px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #8D94A1">~ — zsh</span></div>
+<div style="flex: 1; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.65; color: #E6E3DA; overflow: hidden">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~ $ </span><span style="font-weight: 700">install -m 755 tend ~/.local/bin/</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~ $ </span><span style="font-weight: 700">tend init ~/notes</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  found ~/notes:</span><span> daily/ til/ meetings/ projects/ shared/ templates/</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> kept your 6 templates    </span><span style="color: #7FD49B">✓</span><span> wrote </span><span style="color: #7CB7FF">~/.config/tend/config.toml</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~ $ </span><span style="font-weight: 700">echo 'eval "$(tend shell zsh)"' &gt;&gt; ~/.zshrc &amp;&amp; exec zsh</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  shortcuts on:  </span><span style="color: #F2B45A; font-weight: 700">d</span><span> daily    </span><span style="color: #F2B45A; font-weight: 700">t</span><span> til      </span><span style="color: #F2B45A; font-weight: 700">m</span><span> meeting   </span><span style="color: #F2B45A; font-weight: 700">p</span><span> project</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">                 s</span><span> shared   </span><span style="color: #F2B45A; font-weight: 700">w</span><span> review   </span><span style="color: #F2B45A; font-weight: 700">f</span><span> find</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A">  ! </span><span style="color: #F2B45A; font-weight: 700">l</span><span> is already an alias (ls -CF). Kept yours, and </span><span style="font-weight: 700">tend l</span><span> still works.</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~ $ </span><span style="font-weight: 700">cat ~/.config/tend/config.toml</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>dir          </span><span style="color: #8D94A1">= </span><span style="color: #F2B45A">"~/notes"</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>editor       </span><span style="color: #8D94A1">= </span><span style="color: #F2B45A">"nvim"</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>review_day   </span><span style="color: #8D94A1">= </span><span style="color: #F2B45A">"friday"</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>carry_limit  </span><span style="color: #8D94A1">= </span><span style="color: #F2B45A">3          </span><span style="color: #8D94A1"># ↻ count that forces a decision</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>stale_after  </span><span style="color: #8D94A1">= </span><span style="color: #F2B45A">"21d"      </span><span style="color: #8D94A1"># no log entry this long = stale</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>autocommit   </span><span style="color: #8D94A1">= </span><span style="color: #F2B45A">true       </span><span style="color: #8D94A1"># git commit after every change</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~ $ </span><span style="font-weight: 700">tend doctor</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> git repo   </span><span style="color: #7FD49B">✓</span><span> fzf found   </span><span style="color: #7FD49B">✓</span><span> templates valid   </span><span style="color: #7FD49B">✓</span><span> shortcuts loaded</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~ $</span><span> <span class="cur" aria-hidden="true"></span></span></div>
+</div>
+</div>
+</div></div></div></section><section id="today"><h2><a href="#today">tend · today at a glance</a></h2><div class="frame" data-w="1280" data-h="880"><div class="board" style="width: 1280px"><div style="width: 1280px; height: 880px; box-sizing: border-box; padding: 56px; display: flex; gap: 48px; background-color: #0E1014; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #E6E3DA">
+<div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #F2B45A">tend · no arguments</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-size: 34px; line-height: 1.1; font-weight: 700; color: #F4F2EC; text-wrap: balance">Your whole plate on one screen</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">Run tend on its own. It reads today's daily, every project's next action and anything waiting on you, and fits it all in one screen.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend</code></div></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: #C9CDD5">
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">›</span><span>Top 3 first, then one next action per project, with stale ones flagged.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">›</span><span>Unrouted action items and #blocked tags surface here, so nothing hides in an old file.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">›</span><span>One old TIL comes back each day, so what you learned sticks.</span></li>
+</ul>
+<a href="#overview" style="margin-top: auto; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; text-decoration: none">← all screens</a>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #15181E; border: 1px solid #2A2F38; border-radius: 14px; box-shadow: 0 32px 80px rgba(0,0,0,0.55); overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #1A1D24; border-bottom: 1px solid #252A32"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span style="flex: 1; text-align: center; margin-right: 52px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #8D94A1">~/notes — zsh</span></div>
+<div style="flex: 1; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.65; color: #E6E3DA; overflow: hidden">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="font-weight: 700">Thu Dec 10 </span><span style="color: #8D94A1">· 11:40 · week 50                          </span><span style="color: #8D94A1">weekly review due tomorrow</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">TODAY  </span><span style="color: #8D94A1">daily/2026-12-10.md                                    </span><span style="color: #8D94A1">Top 3: </span><span style="color: #7FD49B">1 of 3 done</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓ </span><span style="color: #8D94A1">Ship search filters to staging</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  ○</span><span> Fix flaky checkout test</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  ○</span><span> Draft garden-planner M2 plan</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">    + 3 more in Also, all carried in from Wed</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B; font-weight: 700">NEXT ACTIONS</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  search-revamp    Get Ana's sign-off on ranking weights         </span><span style="color: #F2B45A">● </span><span style="color: #8D94A1">team · yellow</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  garden-planner   Sketch the bed-layout grid on paper           </span><span style="color: #8D94A1">last log 4d ago</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  feature-flags    List every flag older than 90 days            </span><span style="color: #8D94A1">new today</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  home-network     </span><span style="color: #F2B45A">no next action set                            </span><span style="color: #F2B45A">stale · 23d</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7CB7FF; font-weight: 700">WAITING ON YOU</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A">  !</span><span> Design sync (Wed) has 4 action items nobody routed           </span><span style="color: #8D94A1">tend m --close</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A">  !</span><span> Staging DB size has no owner </span><span style="color: #8D94A1">· search-revamp                 </span><span style="color: #8D94A1">#blocked</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #C3A6FF; font-weight: 700">FROM YOUR TILs </span><span style="color: #8D94A1">· March 2026</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  git worktree lets two branches be checked out at once</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $</span><span> <span class="cur" aria-hidden="true"></span></span></div>
+</div>
+</div>
+</div></div></div></section><section id="daily"><h2><a href="#daily">tend d · daily with carry-over (clickable)</a></h2><div class="frame" data-w="1280" data-h="880"><div class="board" style="width: 1280px"><div style="width: 1280px; height: 880px; box-sizing: border-box; padding: 56px; display: flex; gap: 48px; background-color: #0E1014; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #E6E3DA">
+<div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #F2B45A">daily · lives for days</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-size: 34px; line-height: 1.1; font-weight: 700; color: #F4F2EC; text-wrap: balance">Yesterday's leftovers, carried in</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">tend d opens today's daily. Whatever you parked under Carry over moves in by itself, with a count of how many times it has moved.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend d</code><span style="font-size: 13px; color: #8D94A1">short</span><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">d</code></div></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: #C9CDD5">
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">›</span><span>At ↻3, tend makes you decide: promote, schedule, keep or drop.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">›</span><span>Unchecked items you forgot to park get caught before they vanish.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">›</span><span>Pick an answer to see what each one does.</span></li>
+</ul>
+<a href="#overview" style="margin-top: auto; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; text-decoration: none">← all screens</a>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #15181E; border: 1px solid #2A2F38; border-radius: 14px; box-shadow: 0 32px 80px rgba(0,0,0,0.55); overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #1A1D24; border-bottom: 1px solid #252A32"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span style="flex: 1; text-align: center; margin-right: 52px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #8D94A1">~/notes — zsh</span></div>
+<div style="flex: 1; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.65; color: #E6E3DA; overflow: hidden">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend d</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">Thu Dec 10 · 09:02</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>Carried 3 items from </span><span style="font-weight: 700">Wed Dec 9</span><span> into today's Also</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  ○</span><span> Email Priya about Q1 budget                                     </span><span style="color: #8D94A1">↻1</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  ○</span><span> Review Ana's PR #412                                            </span><span style="color: #8D94A1">↻1</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  ○</span><span> Clean up old feature flags                                      </span><span style="color: #F2B45A; font-weight: 700">↻3</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span>Caught 1 unchecked item you didn't park under Carry over</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  ○</span><span> Reply to Marco about the offsite                                </span><span style="color: #8D94A1">↻1</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">! </span><span style="font-weight: 700">"Clean up old feature flags"</span><span> has moved 3 times. Decide now:</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px"><button type="button" data-on="pickP" data-tpl-style="min-height: 44px; display: inline-flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 8px; border: 1px solid <span data-text="pBorder"></span>; background: <span data-text="pBg"></span>; color: #E6E3DA; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; cursor: pointer"><span style="color: #F2B45A; font-weight: 700">p</span><span>promote to a project</span></button><button type="button" data-on="pickS" data-tpl-style="min-height: 44px; display: inline-flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 8px; border: 1px solid <span data-text="sBorder"></span>; background: <span data-text="sBg"></span>; color: #E6E3DA; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; cursor: pointer"><span style="color: #F2B45A; font-weight: 700">s</span><span>schedule a day</span></button><button type="button" data-on="pickK" data-tpl-style="min-height: 44px; display: inline-flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 8px; border: 1px solid <span data-text="kBorder"></span>; background: <span data-text="kBg"></span>; color: #E6E3DA; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; cursor: pointer"><span style="color: #F2B45A; font-weight: 700">k</span><span>keep one more day</span></button><button type="button" data-on="pickD" data-tpl-style="min-height: 44px; display: inline-flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 8px; border: 1px solid <span data-text="dBorder"></span>; background: <span data-text="dBg"></span>; color: #E6E3DA; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; cursor: pointer"><span style="color: #F2B45A; font-weight: 700">d</span><span>drop it</span></button></div>
+<div data-if="none" style="display: contents">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">›</span><span> <span class="cur" aria-hidden="true"></span></span></div>
+</div>
+<div data-if="isP" style="display: none">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">›</span><span> p</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  +</span><span> projects/clean-up-old-feature-flags/   </span><span style="color: #8D94A1">brief.md · log.md</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  next action </span><span style="color: #F2B45A">›</span><span> List every flag older than 90 days</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> Moved off today's daily. The log starts with where it came from.</span></div>
+</div>
+<div data-if="isS" style="display: none">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">›</span><span> s</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  which day </span><span style="color: #F2B45A">›</span><span> mon</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> Scheduled for Mon Dec 14. It joins that day's Top 3 with ↻ reset.</span></div>
+</div>
+<div data-if="isK" style="display: none">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">›</span><span> k</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  Kept at ↻3. tend asks again tomorrow, and again in Friday's review.</span></div>
+</div>
+<div data-if="isD" style="display: none">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">›</span><span> d</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> Dropped. Logged: 09:02 — dropped "Clean up old feature flags" (moved 3×)</span></div>
+</div>
+<div data-if="picked" style="display: none">
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">Opening daily/2026-12-10.md in nvim…</span></div>
+<div style="margin-top: 14px"><button type="button" data-on="reset" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #343A45; background: transparent; color: #7CB7FF; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; cursor: pointer">↺ try another answer</button></div>
+</div>
+</div>
+</div>
+</div></div></div></section><section id="capture"><h2><a href="#capture">tend + / tend . · quick capture</a></h2><div class="frame" data-w="1280" data-h="880"><div class="board" style="width: 1280px"><div style="width: 1280px; height: 880px; box-sizing: border-box; padding: 56px; display: flex; gap: 48px; background-color: #0E1014; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #E6E3DA">
+<div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #F2B45A">daily · from any folder</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-size: 34px; line-height: 1.1; font-weight: 700; color: #F4F2EC; text-wrap: balance">Jot it down without leaving the shell</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">Add a task, log a line or note what you learned on a project from whatever folder you're in. No editor opens, so you keep your place.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend + &quot;…&quot;</code></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend . &quot;…&quot;</code></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend x 2 8</code></div></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: #C9CDD5">
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">›</span><span>tend ls numbers every open item, so checking one off is just its number.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">›</span><span>A log line gets the time stamped for you.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #F2B45A">›</span><span>Start with learned:, stuck: or next: to file a project note under that heading.</span></li>
+</ul>
+<a href="#overview" style="margin-top: auto; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; text-decoration: none">← all screens</a>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #15181E; border: 1px solid #2A2F38; border-radius: 14px; box-shadow: 0 32px 80px rgba(0,0,0,0.55); overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #1A1D24; border-bottom: 1px solid #252A32"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span style="flex: 1; text-align: center; margin-right: 52px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #8D94A1">~/code/search — zsh</span></div>
+<div style="flex: 1; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.65; color: #E6E3DA; overflow: hidden">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/code/search $ </span><span style="font-weight: 700">tend + "Ask Lee for staging DB quota"</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  +</span><span> Also #8 </span><span style="color: #8D94A1">· daily/2026-12-10.md</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/code/search $ </span><span style="font-weight: 700">tend . "Root cause: tests share one cart id across workers"</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A">  14:32</span><span> — logged in </span><span style="color: #8D94A1">daily/2026-12-10.md</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/code/search $ </span><span style="font-weight: 700">tend . -p search "learned: v2 wins on long-tail queries"</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  →</span><span> Learned </span><span style="color: #8D94A1">· projects/search-revamp/log.md · 2026-12-10</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/code/search $ </span><span style="font-weight: 700">tend ls</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">TOP 3</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  1 </span><span style="color: #7FD49B">✓ </span><span style="color: #8D94A1">Ship search filters to staging</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  2 </span><span style="color: #8D94A1">○</span><span> Fix flaky checkout test</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  3 </span><span style="color: #8D94A1">○</span><span> Draft garden-planner M2 plan</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">ALSO</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  4 </span><span style="color: #8D94A1">○</span><span> Email Priya about Q1 budget                                   </span><span style="color: #8D94A1">↻1</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  5 </span><span style="color: #8D94A1">○</span><span> Review Ana's PR #412                                          </span><span style="color: #8D94A1">↻1</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  6 </span><span style="color: #8D94A1">○</span><span> Reply to Marco about the offsite                              </span><span style="color: #8D94A1">↻1</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  7 </span><span style="color: #8D94A1">○</span><span> Write ranking-weights proposal                                </span><span style="color: #7CB7FF">from Design sync</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  8 </span><span style="color: #8D94A1">○</span><span> Ask Lee for staging DB quota                                  </span><span style="color: #7FD49B">new</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/code/search $ </span><span style="font-weight: 700">tend x 2 8</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> Fix flaky checkout test   </span><span style="color: #7FD49B">✓</span><span> Ask Lee for staging DB quota   </span><span style="color: #8D94A1">Top 3: 2 of 3</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/code/search $</span><span> <span class="cur" aria-hidden="true"></span></span></div>
+</div>
+</div>
+</div></div></div></section><section id="til"><h2><a href="#til">tend t · TILs</a></h2><div class="frame" data-w="1280" data-h="880"><div class="board" style="width: 1280px"><div style="width: 1280px; height: 880px; box-sizing: border-box; padding: 56px; display: flex; gap: 48px; background-color: #0E1014; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #E6E3DA">
+<div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #C3A6FF">til · lives forever</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-size: 34px; line-height: 1.1; font-weight: 700; color: #F4F2EC; text-wrap: balance">Write what's true, not what it's about</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">A TIL titled as a claim is easy to skim a year later. tend t checks the title, and helps you turn a topic into a fact.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend t &quot;…&quot;</code><span style="font-size: 13px; color: #8D94A1">short</span><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">t &quot;…&quot;</code></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend t --harvest</code></div></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: #C9CDD5">
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #C3A6FF">›</span><span>Short titles with no verb get flagged as topics.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #C3A6FF">›</span><span>--harvest turns Learned lines from your project logs into TILs.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #C3A6FF">›</span><span>tend t on its own lists every TIL, newest first. It reads like a list of facts.</span></li>
+</ul>
+<a href="#overview" style="margin-top: auto; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; text-decoration: none">← all screens</a>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #15181E; border: 1px solid #2A2F38; border-radius: 14px; box-shadow: 0 32px 80px rgba(0,0,0,0.55); overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #1A1D24; border-bottom: 1px solid #252A32"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span style="flex: 1; text-align: center; margin-right: 52px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #8D94A1">~/notes — zsh</span></div>
+<div style="flex: 1; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.65; color: #E6E3DA; overflow: hidden">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend t "postgres indexes"</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #C3A6FF; font-weight: 700">?</span><span> "postgres indexes" reads like a topic </span><span style="color: #8D94A1">(2 words, no verb)</span><span>.</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  Write the claim you'd want to find later, like "X does Y when Z".</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  title </span><span style="color: #C3A6FF">›</span><span> Partial indexes skip rows that fail the WHERE clause</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  +</span><span> til/2026-12-10-partial-indexes-skip-rows-that-fail-the-where-clause.md</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend t --harvest</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>3 Learned lines in project logs since your last TIL</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #C3A6FF">  [x]</span><span> BM25 needs per-field length normalization         </span><span style="color: #8D94A1">search-revamp   </span><span style="color: #8D94A1">Dec 8</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  [ ]</span><span> v2 wins on long-tail queries                      </span><span style="color: #8D94A1">search-revamp   </span><span style="color: #8D94A1">Dec 10</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #C3A6FF">  [x]</span><span> Tomatoes and basil share a 45 cm spacing          </span><span style="color: #8D94A1">garden-planner  </span><span style="color: #8D94A1">Dec 6</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  space toggles · enter creates 2 TILs </span><span style="color: #C3A6FF">›</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  +</span><span> til/2026-12-10-bm25-needs-per-field-length-normalization.md</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  +</span><span> til/2026-12-10-tomatoes-and-basil-share-a-45-cm-spacing.md</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend t</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Dec 10  </span><span>Partial indexes skip rows that fail the WHERE clause</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Dec 10  </span><span>BM25 needs per-field length normalization</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Dec 10  </span><span>Tomatoes and basil share a 45 cm spacing</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Nov 28  </span><span>Python's sort is stable, so multi-key sorts can run in passes</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Mar 14  </span><span>git worktree lets two branches be checked out at once</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  … 41 more · tend f --til to search them</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $</span><span> <span class="cur" aria-hidden="true"></span></span></div>
+</div>
+</div>
+</div></div></div></section><section id="meeting"><h2><a href="#meeting">tend m · meetings</a></h2><div class="frame" data-w="1280" data-h="880"><div class="board" style="width: 1280px"><div style="width: 1280px; height: 880px; box-sizing: border-box; padding: 56px; display: flex; gap: 48px; background-color: #0E1014; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #E6E3DA">
+<div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #7CB7FF">meeting · lives for weeks</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-size: 34px; line-height: 1.1; font-weight: 700; color: #F4F2EC; text-wrap: balance">Action items leave the meeting</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">Take notes however you like. When it's over, tend m --close finds every action item and sends it where it will get done.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend m &quot;Design sync&quot;</code><span style="font-size: 13px; color: #8D94A1">short</span><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">m &quot;…&quot;</code></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend m --close</code></div></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: #C9CDD5">
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #7CB7FF">›</span><span>Items you own go to your daily. Anyone else's go to the project's tracker.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #7CB7FF">›</span><span>An item with no owner is tagged #blocked, so it shows up everywhere.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #7CB7FF">›</span><span>Decisions go to the tracker's decisions log with the date and who decided.</span></li>
+</ul>
+<a href="#overview" style="margin-top: auto; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; text-decoration: none">← all screens</a>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #15181E; border: 1px solid #2A2F38; border-radius: 14px; box-shadow: 0 32px 80px rgba(0,0,0,0.55); overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #1A1D24; border-bottom: 1px solid #252A32"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span style="flex: 1; text-align: center; margin-right: 52px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #8D94A1">~/notes — zsh</span></div>
+<div style="flex: 1; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.65; color: #E6E3DA; overflow: hidden">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">Wed Dec 9 · 14:00</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend m "Design sync" -p search</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  +</span><span> meetings/2026-12-09-design-sync.md </span><span style="color: #8D94A1">· linked to search-revamp</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  attendees copied from the last Design sync · opening in nvim…</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">Thu Dec 10 · 11:45</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend m --close</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7CB7FF">meetings/2026-12-09-design-sync.md </span><span style="color: #8D94A1">· 4 action items · 2 decisions</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1; font-weight: 700">  ACTION ITEM                         </span><span style="color: #8D94A1; font-weight: 700">OWNER   </span><span style="color: #8D94A1; font-weight: 700">DUE     </span><span style="color: #8D94A1; font-weight: 700">GOES TO</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  ○</span><span> Write ranking-weights proposal    me      Fri     </span><span style="color: #F2B45A">daily · Also</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  ○</span><span> Sign off on ranking weights       Ana     Mon     </span><span style="color: #FF9A9A">shared/search-revamp</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  ○</span><span> Mock up filter chips              Marco   Dec 16  </span><span style="color: #FF9A9A">shared/search-revamp</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  ○</span><span> Decide staging DB size            </span><span style="color: #F2B45A">none</span><span>    —       </span><span style="color: #FF9A9A">shared </span><span style="color: #F2B45A">· #blocked</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1; font-weight: 700">  DECISION                                    </span><span style="color: #8D94A1; font-weight: 700">BY</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  Ship filters behind a flag                  Ana</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  Keep BM25, tune field boosts                Ana, Marco</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  route all? </span><span style="color: #8D94A1">[y] yes  [e] edit </span><span style="color: #7CB7FF">›</span><span> y</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> 1 to daily/2026-12-10.md </span><span style="color: #8D94A1">·</span><span> 3 to shared/search-revamp.md</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> 2 decisions added to the decisions log, dated and attributed</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> meeting closed </span><span style="color: #8D94A1">· tend won't ask about it again</span></div>
+</div>
+</div>
+</div></div></div></section><section id="projects"><h2><a href="#projects">tend p · tend l · projects</a></h2><div class="frame" data-w="1280" data-h="880"><div class="board" style="width: 1280px"><div style="width: 1280px; height: 880px; box-sizing: border-box; padding: 56px; display: flex; gap: 48px; background-color: #0E1014; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #E6E3DA">
+<div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #7FD49B">project · lives for months</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-size: 34px; line-height: 1.1; font-weight: 700; color: #F4F2EC; text-wrap: balance">Big work moves one next action at a time</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">tend p lists every project with its next action and when you last touched it. tend l writes today's log entry right in the terminal.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend p</code><span style="font-size: 13px; color: #8D94A1">short</span><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">p</code></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend l garden</code><span style="font-size: 13px; color: #8D94A1">short</span><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend l</code></div></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: #C9CDD5">
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #7FD49B">›</span><span>The Next line you write in a log becomes the brief's Next action.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #7FD49B">›</span><span>Names match loosely: garden finds garden-planner.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #7FD49B">›</span><span>Three weeks with no log marks a project stale until you set a next action or archive it.</span></li>
+</ul>
+<a href="#overview" style="margin-top: auto; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; text-decoration: none">← all screens</a>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #15181E; border: 1px solid #2A2F38; border-radius: 14px; box-shadow: 0 32px 80px rgba(0,0,0,0.55); overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #1A1D24; border-bottom: 1px solid #252A32"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span style="flex: 1; text-align: center; margin-right: 52px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #8D94A1">~/notes — zsh</span></div>
+<div style="flex: 1; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.65; color: #E6E3DA; overflow: hidden">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend p</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1; font-weight: 700">  PROJECT          </span><span style="color: #8D94A1; font-weight: 700">NEXT ACTION                              </span><span style="color: #8D94A1; font-weight: 700">LAST LOG   </span><span style="color: #8D94A1; font-weight: 700">TEAM</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  search-revamp    Get Ana's sign-off on ranking weights    today      </span><span style="color: #F2B45A">●</span><span> yellow</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  garden-planner   Sketch the bed-layout grid on paper      4d</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  feature-flags    List every flag older than 90 days       </span><span style="color: #7FD49B">new</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  home-network     </span><span style="color: #F2B45A">no next action                           </span><span style="color: #F2B45A">23d stale</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend l garden</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B; font-weight: 700">garden-planner </span><span style="color: #8D94A1">· log · 2026-12-10</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Did       </span><span style="color: #7FD49B">›</span><span> Measured the south bed: 3.2 × 1.1 m</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Learned   </span><span style="color: #7FD49B">›</span><span> The south bed gets full sun until 3 pm</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Stuck on  </span><span style="color: #7FD49B">› </span><span style="color: #8D94A1">(enter to skip)</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Next      </span><span style="color: #7FD49B">›</span><span> Order 6 tomato starts before the 15th</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> appended to projects/garden-planner/log.md</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> brief.md Next action is now: Order 6 tomato starts before the 15th</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend p home-network --archive</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  →</span><span> projects/_archive/home-network/ </span><span style="color: #8D94A1">· brief and log kept, off the dashboard</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend p garden</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  opens projects/garden-planner/brief.md · tend p garden --log opens the log</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $</span><span> <span class="cur" aria-hidden="true"></span></span></div>
+</div>
+</div>
+</div></div></div></section><section id="shared"><h2><a href="#shared">tend s · team tracker</a></h2><div class="frame" data-w="1280" data-h="880"><div class="board" style="width: 1280px"><div style="width: 1280px; height: 880px; box-sizing: border-box; padding: 56px; display: flex; gap: 48px; background-color: #0E1014; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #E6E3DA">
+<div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #FF9A9A">shared · lives as long as the project</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-size: 34px; line-height: 1.1; font-weight: 700; color: #F4F2EC; text-wrap: balance">Team status anyone can read in 30 seconds</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">A shared tracker is one markdown file per team project. tend s shows it as a dashboard, updates it from the command line and copies it out for chat.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend s search</code><span style="font-size: 13px; color: #8D94A1">short</span><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">s search</code></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend decide …</code></div></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: #C9CDD5">
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #FF9A9A">›</span><span>tend warns when a tracker hasn't been updated for a week.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #FF9A9A">›</span><span>tend decide adds to the decisions log with the date, who decided and why.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #FF9A9A">›</span><span>Keep shared/ in a git repo and the whole team edits the same file.</span></li>
+</ul>
+<a href="#overview" style="margin-top: auto; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; text-decoration: none">← all screens</a>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #15181E; border: 1px solid #2A2F38; border-radius: 14px; box-shadow: 0 32px 80px rgba(0,0,0,0.55); overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #1A1D24; border-bottom: 1px solid #252A32"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span style="flex: 1; text-align: center; margin-right: 52px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #8D94A1">~/notes — zsh</span></div>
+<div style="flex: 1; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.65; color: #E6E3DA; overflow: hidden">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend s search</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #FF9A9A; font-weight: 700">search-revamp </span><span style="color: #8D94A1">· status                        </span><span style="color: #8D94A1">owner</span><span> you </span><span style="color: #8D94A1">· updated</span><span> today </span><span style="color: #8D94A1">· </span><span style="color: #F2B45A">● yellow</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #FF9A9A; font-weight: 700">THIS WEEK</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1; font-weight: 700">  TASK                            </span><span style="color: #8D94A1; font-weight: 700">OWNER    </span><span style="color: #8D94A1; font-weight: 700">STATUS        </span><span style="color: #8D94A1; font-weight: 700">DUE</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  Ranking-weights proposal        you      </span><span style="color: #7CB7FF">in progress</span><span>   Fri</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  Sign off on ranking weights     Ana      </span><span style="color: #F2B45A">waiting</span><span>       Mon</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  Mock up filter chips            Marco    </span><span style="color: #8D94A1">to do</span><span>         Dec 16</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  Decide staging DB size          </span><span style="color: #F2B45A">none     </span><span style="color: #FF9A9A">blocked</span><span>       —</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #FF9A9A; font-weight: 700">BLOCKED / NEEDS DECISION</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A">  !</span><span> Decide staging DB size </span><span style="color: #8D94A1">· no owner · from Design sync, Dec 9</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #FF9A9A; font-weight: 700">DECISIONS </span><span style="color: #8D94A1">· last 3 of 7</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Dec 9</span><span>   Ship filters behind a flag </span><span style="color: #8D94A1">· Ana · avoids a big-bang launch</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Dec 9</span><span>   Keep BM25, tune field boosts </span><span style="color: #8D94A1">· Ana, Marco · v2 wins long-tail</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Nov 30</span><span>  Demo every Friday </span><span style="color: #8D94A1">· team · keeps stakeholders close</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend decide search "Staging DB: 50 GB" --by Lee --why "fits budget"</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  +</span><span> decisions log </span><span style="color: #8D94A1">·</span><span> 2026-12-10 — Staging DB: 50 GB — Lee — fits budget</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> unblocked "Decide staging DB size" </span><span style="color: #8D94A1">· owner set to Lee</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend s search --health green --copy</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">  ✓</span><span> health </span><span style="color: #7FD49B">● green </span><span style="color: #8D94A1">·</span><span> copied a 9-line summary for chat</span></div>
+</div>
+</div>
+</div></div></div></section><section id="weekly"><h2><a href="#weekly">tend w · weekly review (clickable)</a></h2><div class="frame" data-w="1280" data-h="880"><div class="board" style="width: 1280px"><div style="width: 1280px; height: 880px; box-sizing: border-box; padding: 56px; display: flex; gap: 48px; background-color: #0E1014; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #E6E3DA">
+<div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #E6E3DA">weekly review · fridays, 15 minutes</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-size: 34px; line-height: 1.1; font-weight: 700; color: #F4F2EC; text-wrap: balance">A guided Friday review</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">tend w walks your weekly checklist one step at a time and shows only what needs you. Most fixes take one keystroke.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend w</code><span style="font-size: 13px; color: #8D94A1">short</span><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">w</code></div></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: #C9CDD5">
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #E6E3DA">›</span><span>Five steps: dailies, meetings, projects, team trackers, TILs.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #E6E3DA">›</span><span>Fixes happen in place: schedule an item, route it, archive a project.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #E6E3DA">›</span><span>Step through it with Next.</span></li>
+</ul>
+<a href="#overview" style="margin-top: auto; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; text-decoration: none">← all screens</a>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #15181E; border: 1px solid #2A2F38; border-radius: 14px; box-shadow: 0 32px 80px rgba(0,0,0,0.55); overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #1A1D24; border-bottom: 1px solid #252A32"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span style="flex: 1; text-align: center; margin-right: 52px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #8D94A1">~/notes — zsh</span></div>
+<div style="flex: 1; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.65; color: #E6E3DA; overflow: hidden">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend w</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="font-weight: 700">Weekly review </span><span style="color: #8D94A1">· week 50 · Mon Dec 7 – Fri Dec 11 · Fri 16:30</span></div>
+<div style="display: flex; align-items: center; gap: 16px; margin: 10px 0 18px"><div style="flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px"><div data-for="segs" data-as="seg" style="display: contents"><template><div style="height: 6px; border-radius: 3px; background: {{ seg.bg }}"></div></template><div data-out style="display: contents"></div></div></div><span style="font-size: 13px; color: #8D94A1; white-space: nowrap"><span data-text="label"></span></span></div>
+<div data-if="s1" style="display: contents">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">1  DAILIES </span><span style="color: #8D94A1">· settle what keeps moving</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">   5 dailies this week · 14 of 19 items done</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   Moved twice or more:</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">   ○</span><span> Email Priya about Q1 budget                 </span><span style="color: #8D94A1">↻2   </span><span style="color: #F2B45A">›</span><span> s mon</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">     ✓</span><span> scheduled for Mon Dec 14</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">   ○</span><span> Reply to Marco about the offsite            </span><span style="color: #8D94A1">↻2   </span><span style="color: #F2B45A">›</span><span> x</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">     ✓</span><span> done</span></div>
+</div>
+<div data-if="s2" style="display: none">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7CB7FF; font-weight: 700">2  MEETINGS </span><span style="color: #8D94A1">· action items that never got routed</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   meetings/2026-12-09-design-sync.md          </span><span style="color: #7FD49B">all routed</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   meetings/2026-12-07-priya-1on1.md           </span><span style="color: #F2B45A">1 not routed</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">   ○</span><span> me  Send Priya the hiring rubric  </span><span style="color: #8D94A1">due Mon   </span><span style="color: #7CB7FF">›</span><span> y</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">     ✓</span><span> added to Monday's daily</span></div>
+</div>
+<div data-if="s3" style="display: none">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B; font-weight: 700">3  PROJECTS </span><span style="color: #8D94A1">· one concrete next action each</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   search-revamp    Get Ana's sign-off on ranking weights   </span><span style="color: #7FD49B">› still right</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   garden-planner   Order 6 tomato starts before the 15th   </span><span style="color: #7FD49B">› still right</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   feature-flags    List every flag older than 90 days      </span><span style="color: #F2B45A">› done</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>                    next </span><span style="color: #7FD49B">›</span><span> Delete the flags nobody reads</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   home-network     </span><span style="color: #8D94A1">archived Thursday                       </span><span style="color: #8D94A1">skipped</span></div>
+</div>
+<div data-if="s4" style="display: none">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #FF9A9A; font-weight: 700">4  TEAM TRACKERS </span><span style="color: #8D94A1">· still true?</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   search-revamp    </span><span style="color: #7FD49B">● green  </span><span style="color: #8D94A1">updated Thu · 0 blocked · 3 open tasks</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   still right? </span><span style="color: #FF9A9A">›</span><span> y</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">   ✓</span><span> marked updated today </span><span style="color: #8D94A1">·</span><span> summary copied for #search-team</span></div>
+</div>
+<div data-if="s5" style="display: none">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #C3A6FF; font-weight: 700">5  TILs </span><span style="color: #8D94A1">· anything surprising this week?</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   Learned lines that aren't TILs yet:</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #C3A6FF">   [x]</span><span> Lucene caps one index at about 2.1 billion docs     </span><span style="color: #8D94A1">search-revamp</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">   [ ]</span><span> The south bed gets full sun until 3 pm              </span><span style="color: #8D94A1">garden-planner</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B">   +</span><span> til/2026-12-11-lucene-caps-one-index-at-about-2-1-billion-docs.md</span></div>
+</div>
+<div data-if="s6" style="display: none">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B; font-weight: 700">✓ Review done </span><span style="color: #8D94A1">in 12 minutes</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   Logged in daily/2026-12-11.md:</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">   16:42 —</span><span> weekly review: 1 scheduled, 1 routed, 1 next action, 1 TIL</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span>   Next review: </span><span style="font-weight: 700">Fri Dec 18</span><span>. Have a good weekend.</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; padding-top: 16px; border-top: 1px solid #252A32"><div data-if="notFirst" style="display: none">
+<button type="button" data-on="back" style="min-height: 44px; padding: 0 18px; border-radius: 8px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; cursor: pointer; border: 1px solid #343A45; background: #1C2028; color: #E6E3DA">‹ Back</button>
+</div><div data-if="notLast" style="display: contents">
+<button type="button" data-on="next" style="min-height: 44px; padding: 0 18px; border-radius: 8px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; cursor: pointer; font-weight: 700; border: 1px solid #F2B45A; background: #F2B45A; color: #14161A"><span data-text="nextLabel"></span> ›</button>
+</div><div data-if="isLast" style="display: none">
+<button type="button" data-on="restart" style="min-height: 44px; padding: 0 18px; border-radius: 8px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; cursor: pointer; border: 1px solid #343A45; background: #1C2028; color: #7CB7FF">↺ Start over</button>
+</div><span style="margin-left: auto; font-size: 13px; color: #8D94A1">in the terminal: enter next · b back · q quit</span></div>
+</div>
+</div>
+</div></div></div></section><section id="find"><h2><a href="#find">tend f · search</a></h2><div class="frame" data-w="1280" data-h="880"><div class="board" style="width: 1280px"><div style="width: 1280px; height: 880px; box-sizing: border-box; padding: 56px; display: flex; gap: 48px; background-color: #0E1014; background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 22px 22px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #E6E3DA">
+<div style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 22px">
+<p style="margin: 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #7CB7FF">search · every note at once</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', Inter, system-ui, sans-serif; font-size: 34px; line-height: 1.1; font-weight: 700; color: #F4F2EC; text-wrap: balance">Find anything by words, type or tag</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B4B9C3; text-wrap: pretty">tend f searches every note and labels each hit with its type, so a meeting decision and a project log line turn up side by side.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend f ranking</code><span style="font-size: 13px; color: #8D94A1">short</span><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">f ranking</code></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><code style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; padding: 5px 10px; border: 1px solid #2E343E; border-radius: 6px; background: #161A20; color: #E6E3DA; white-space: nowrap">tend f -i</code></div></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.5; color: #C9CDD5">
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #7CB7FF">›</span><span>Filters: --til, --decisions, --since 30d, or any #tag.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #7CB7FF">›</span><span>-i opens a picker with a live preview, using fzf if you have it.</span></li>
+<li style="display: flex; gap: 10px"><span aria-hidden="true" style="font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; color: #7CB7FF">›</span><span>It's grep underneath. Your notes stay plain files.</span></li>
+</ul>
+<a href="#overview" style="margin-top: auto; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; text-decoration: none">← all screens</a>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #15181E; border: 1px solid #2A2F38; border-radius: 14px; box-shadow: 0 32px 80px rgba(0,0,0,0.55); overflow: hidden">
+<div style="height: 40px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #1A1D24; border-bottom: 1px solid #252A32"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; background: #3A404A"></span><span style="flex: 1; text-align: center; margin-right: 52px; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #8D94A1">~/notes — zsh</span></div>
+<div style="flex: 1; min-height: 0; padding: 20px 24px; display: flex; flex-direction: column; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.65; color: #E6E3DA; overflow: hidden">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend f "#blocked"</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #FF9A9A">  shared</span><span>   search-revamp.md:21     Decide staging DB size </span><span style="color: #8D94A1">· no owner</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A">  daily</span><span>    2026-12-08.md:14        Waiting on VPN access from IT</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend f --decisions --since 30d</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Dec 10</span><span>  Staging DB: 50 GB               </span><span style="color: #8D94A1">Lee · search-revamp</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Dec 9</span><span>   Ship filters behind a flag      </span><span style="color: #8D94A1">Ana · search-revamp</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Dec 9</span><span>   Keep BM25, tune field boosts    </span><span style="color: #8D94A1">Ana, Marco · search-revamp</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">  Nov 30</span><span>  Demo every Friday               </span><span style="color: #8D94A1">team · search-revamp</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">~/notes $ </span><span style="font-weight: 700">tend f -i ranking</span></div>
+<div style="margin-top: 6px; border: 1px solid #2A2F38; border-radius: 8px; overflow: hidden; font-size: 13px; background: #121519">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; border-bottom: 1px solid #252A32; background: #1A1D24"><div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A; font-weight: 700">&gt;</span><span> ranking<span class="cur" aria-hidden="true"></span></span></div><div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">5/212</span></div></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr)">
+<div style="padding: 8px 0">
+<div style="white-space: pre; min-height: 1.65em; padding: 0 12px 0 4px"><span style="color: #7CB7FF"> mtg </span><span style="color: #8D94A1">Dec 9</span><span>  Design sync: </span><span style="color: #F2B45A">ranking</span><span> weights need Ana</span></div>
+<div style="white-space: pre; min-height: 1.65em; padding: 0 12px 0 4px; background: #242A35"><span style="color: #F2B45A; font-weight: 700">▌</span><span style="color: #7FD49B">prj </span><span style="color: #8D94A1">Dec 10</span><span> search-revamp: compared v1/v2 </span><span style="color: #F2B45A">ranking</span></div>
+<div style="white-space: pre; min-height: 1.65em; padding: 0 12px 0 4px"><span style="color: #FF9A9A"> shr </span><span style="color: #8D94A1"></span><span>       search-revamp: sign off on </span><span style="color: #F2B45A">ranking</span></div>
+<div style="white-space: pre; min-height: 1.65em; padding: 0 12px 0 4px"><span style="color: #F2B45A"> day </span><span style="color: #8D94A1">Dec 10</span><span> Write </span><span style="color: #F2B45A">ranking</span><span>-weights proposal</span></div>
+<div style="white-space: pre; min-height: 1.65em; padding: 0 12px 0 4px"><span style="color: #FF9A9A"> shr </span><span style="color: #8D94A1">Dec 9</span><span>  Decision: keep BM25 for </span><span style="color: #F2B45A">ranking</span></div>
+</div>
+<div style="padding: 8px 12px; border-left: 1px solid #252A32">
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">projects/search-revamp/log.md</span></div>
+<div style="height: 1.65em"></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #7FD49B; font-weight: 700">## 2026-12-10</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>- Did: compared v1 and v2</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span style="color: #F2B45A">  ranking</span><span> on the eval set</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>- Learned: v2 wins on</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  long-tail queries</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>- Stuck on: staging DB quota</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>- Next: write the </span><span style="color: #F2B45A">ranking</span><span>-</span></div>
+<div style="white-space: pre; min-height: 1.65em"><span>  weights proposal</span></div>
+</div>
+</div>
+<div style="padding: 6px 12px; border-top: 1px solid #252A32; background: #1A1D24"><div style="white-space: pre; min-height: 1.65em"><span style="color: #8D94A1">enter opens in nvim · ctrl-y copies the path · esc quits</span></div></div>
+</div>
+</div>
+</div>
+</div></div></div></section>
+</div>
+<script>
+
+class DCLogic { constructor() { this.state = null; this.props = {}; }
+  setState(p) { this.state = Object.assign({}, this.state || {}, p); this.__render(); } }
+function mountBoard(root, Klass) {
+  const comp = new Klass();
+  const fill = (s, v) => s.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, k) => (v[k] ?? ''));
+  comp.__render = () => {
+    const v = comp.renderVals();
+    root.querySelectorAll('[data-if]').forEach(el => { el.style.display = v[el.dataset.if] ? 'contents' : 'none'; });
+    root.querySelectorAll('[data-on]').forEach(el => { el.onclick = v[el.dataset.on]; });
+    root.querySelectorAll('[data-tpl-style]').forEach(el => el.setAttribute('style', fill(el.dataset.tplStyle, v)));
+    root.querySelectorAll('[data-text]').forEach(el => { el.textContent = v[el.dataset.text] ?? ''; });
+    root.querySelectorAll('[data-for]').forEach(el => {
+      const tpl = el.querySelector('template').innerHTML, as = el.dataset.as;
+      const re = new RegExp('\\{\\{\\s*' + as + '\\.(\\w+)\\s*\\}\\}', 'g');
+      el.querySelector('[data-out]').innerHTML = (v[el.dataset.for] || []).map(it => tpl.replace(re, (m, k) => it[k] ?? '')).join('');
+    });
+  };
+  comp.__render();
+}
+function fitBoards() {
+  document.querySelectorAll('.frame').forEach(f => {
+    const w = +f.dataset.w, h = +f.dataset.h, s = Math.min(1, f.parentElement.clientWidth / w);
+    f.style.height = (h * s) + 'px';
+    f.firstElementChild.style.transform = 'scale(' + s + ')';
+  });
+}
+window.addEventListener('resize', fitBoards);
+
+mountBoard(document.querySelector('#daily .board'), (function () {
+
+class Component extends DCLogic {
+renderVals() {
+const pick = (this.state && this.state.pick) || '';
+const set = (k) => () => this.setState({ pick: k });
+const vals = { none: !pick, picked: !!pick, reset: set('') };
+['p', 's', 'k', 'd'].forEach((k) => {
+const on = pick === k;
+vals['is' + k.toUpperCase()] = on;
+vals['pick' + k.toUpperCase()] = set(k);
+vals[k + 'Bg'] = on ? '#2B2415' : '#1C2028';
+vals[k + 'Border'] = on ? '#F2B45A' : '#343A45';
+});
+return vals;
+}
+}
+
+return Component;
+})());mountBoard(document.querySelector('#weekly .board'), (function () {
+
+class Component extends DCLogic {
+renderVals() {
+const step = (this.state && this.state.step) || 1;
+const go = (n) => () => this.setState({ step: Math.min(6, Math.max(1, n)) });
+const names = ['dailies', 'meetings', 'projects', 'team trackers', 'TILs'];
+const segs = names.map((n, i) => ({ key: n, bg: i + 1 < step ? '#7FD49B' : (i + 1 === step ? '#F2B45A' : '#2A2F38') }));
+const vals = {
+segs, notFirst: step > 1, notLast: step < 6, isLast: step === 6,
+label: step < 6 ? 'step ' + step + ' of 5 · ' + names[step - 1] : 'all 5 steps done',
+nextLabel: step === 5 ? 'Finish' : 'Next step',
+next: go(step + 1), back: go(step - 1), restart: go(1)
+};
+for (let i = 1; i <= 6; i++) vals['s' + i] = step === i;
+return vals;
+}
+}
+
+return Component;
+})());
+fitBoards();
+</script>
+</body>
+</html>

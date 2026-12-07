@@ -85,6 +85,16 @@ class T01Setup(Case):
             self.assertTrue((self.notes / f).is_dir(), f)
         self.assertEqual(len(list((self.notes / "templates").glob("*.md"))), 6)
 
+    def test_init_relative_path(self):
+        """init with a relative path stores an absolute one, so tend works from any folder.
+        expected: config dir is the absolute notes path"""
+        self.cfg.unlink()
+        subprocess.run([str(TEND), "init", "notes"], cwd=self.tmp, env=self.env, capture_output=True, check=True)
+        self.assertIn(f'dir          = "{self.notes}"', self.cfg.read_text())
+        p = subprocess.run([str(TEND), "d", "--no-edit"], cwd="/", env=self.env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertTrue((self.notes / "daily" / "2026-12-10.md").exists())
+
     def test_init_keeps_your_templates(self):
         """init on an existing folder keeps templates you edited.
         expected: second run says 'kept your 6 templates'; the edit survives"""
