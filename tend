@@ -1,0 +1,1993 @@
+#!/usr/bin/env python3
+"""tend: notes that sort themselves by how long they live.
+
+One file, standard library only. Five kinds of markdown notes in a folder you own:
+daily logs, meeting notes, project briefs and logs, shared team trackers, and TILs.
+Run `tend help` for the commands.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+VERSION = "0.1.0"
+
+# --------------------------------------------------------------------------- templates
+# `tend init` writes these into templates/. A file there always wins over the built-in.
+TEMPLATES = {
+    "til.md": """# TIL: {{title}}
+Date: {{date}} · Tags: #til #topic
+<!-- Title = a claim written as a fact ("Partial indexes skip rows that fail the WHERE clause"), not a topic. Over 5 minutes to write? It's a project note. -->
+
+**Context:** what I was doing when I ran into this
+
+**The thing:** 2–5 sentences or a tiny code/example
+
+**Why it matters / when I'd use it:**
+
+**Source:**
+""",
+    "meeting.md": """# {{title}} — {{date}}
+Attendees:
+Goal of this meeting:
+Tags: #meeting
+Project:
+
+## Decisions
+<!-- One per line: decision — who decided — why. Tag lasting ones #decision. -->
+-
+
+## Action items
+<!-- One per line: owner — task — due. `tend m --close` routes them: yours to your daily, others to the shared tracker. -->
+- [ ] Owner — task — due date
+
+## Open questions
+-
+
+## Notes (raw)
+-
+""",
+    "daily.md": """# {{date}}
+
+## Top 3
+- [ ]
+
+## Also
+- [ ]
+
+## Log
+- HH:MM — what happened / what I figured out
+
+## Carry over → tomorrow
+<!-- End of day: move unfinished items here, or delete them. `tend d` pulls them forward and counts them (↻1, ↻2…).
+     At ↻3, decide: promote to a project, schedule it, or drop it. -->
+""",
+    "project-brief.md": """# Project: {{title}}
+Started: {{date}} · Tags: #project
+<!-- The brief rarely changes. Day-to-day goes in log.md. -->
+
+**Why:** the motivation in 2–3 sentences
+
+**Done looks like:** concrete, checkable outcome
+
+**Not doing:**
+-
+
+## Milestones
+- [ ] M1 —
+- [ ] M2 —
+
+## Risks / unknowns
+-
+
+## Next action
+<!-- Always exactly one, always concrete. Refresh it at the weekly review. -->
+-
+""",
+    "project-log.md": """# {{title}} — log
+<!-- Append-only, newest at the bottom. Add an entry with `tend l <project>`. Anything surprising → a TIL. -->
+
+## {{date}}
+- Did:
+- Learned:
+- Stuck on:
+- Next:
+""",
+    "shared-status.md": """# {{title}} — status
+Owner: · Last updated: {{date}} · Health: 🟢/🟡/🔴
+<!-- Single source of truth; should be scannable in 30 seconds. If the team lives in Notion/Linear, replace this file with a link. -->
+
+## This week
+| Task | Owner | Status | Due | Notes |
+|------|-------|--------|-----|-------|
+|      |       |        |     |       |
+
+## Blocked / needs decision
+<!-- Tag #blocked -->
+-
+
+## Decisions log
+<!-- The part teams skip and later wish they'd kept. Saves having the same argument twice. -->
+- YYYY-MM-DD — decision — who decided — why #decision
+""",
+}
+REQUIRED = {  # headings `tend doctor` expects in each template
+    "daily.md": ["## Top 3", "## Also", "## Log", "## Carry over"],
+    "meeting.md": ["## Decisions", "## Action items"],
+    "project-brief.md": ["## Next action"],
+    "project-log.md": ["## {{date}}"],
+    "shared-status.md": ["## This week", "## Blocked", "## Decisions"],
+    "til.md": ["# TIL:"],
+}
+FOLDERS = ["daily", "til", "meetings", "projects", "shared", "templates"]
+DEFAULTS = {"dir": "~/notes", "editor": "", "review_day": "friday", "carry_limit": 3,
+            "stale_after": "21d", "autocommit": False, "me": ["me"]}
+DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+
+# --------------------------------------------------------------------------- colour
+PAL = {"a": "38;5;215", "b": "38;5;111", "g": "38;5;114", "v": "38;5;183",
+       "r": "38;5;210", "d": "38;5;245", "B": "1"}
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def _color_on():
+    mode = os.environ.get("TEND_COLOR", "auto")
+    if mode in ("always", "never"):
+        return mode == "always"
+    return "NO_COLOR" not in os.environ and sys.stdout.isatty()
+
+
+COLOR = _color_on()
+
+
+def c(text, codes=""):
+    if not COLOR or not codes:
+        return str(text)
+    return "\x1b[" + ";".join(PAL[k] for k in codes) + "m" + str(text) + "\x1b[0m"
+
+
+def vlen(s):
+    return len(ANSI.sub("", s))
+
+
+def pad(s, w):
+    return s + " " * max(1, w - vlen(s))
+
+
+def rj(left, right, width=80):
+    return left + " " * max(2, width - vlen(left) - vlen(right)) + right
+
+
+def cut(s, w):
+    return s if len(s) <= w else s[: w - 1] + "…"
+
+
+def die(msg, code=1):
+    print(c("tend: ", "r") + msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def ask(prompt, default=""):
+    """Read one answer. Piped answers are echoed so transcripts read like a session."""
+    sys.stdout.write(prompt)
+    sys.stdout.flush()
+    line = sys.stdin.readline()
+    if not line:
+        print(default)
+        return default
+    ans = line.rstrip("\n").strip()
+    if not sys.stdin.isatty():
+        print(ans)
+    return ans or default
+
+
+def ask_choice(prompt, choices, default):
+    for _ in range(3):
+        ans = ask(prompt, default).lower()[:1]
+        if ans in choices:
+            return ans
+        print(c(f"  pick one of: {' '.join(choices)}", "d"))
+    return default
+
+
+# --------------------------------------------------------------------------- dates
+def fmt_day(d):  # Thu Dec 10
+    return f"{d:%a} {d:%b} {d.day}"
+
+
+def fmt_short(d):  # Dec 10
+    return f"{d:%b} {d.day}"
+
+
+def parse_iso(s):
+    try:
+        return dt.date.fromisoformat(s.strip()[:10])
+    except ValueError:
+        return None
+
+
+def parse_day(text, today):
+    """mon … sun (next one), today, tomorrow, +3d, or YYYY-MM-DD."""
+    t = text.strip().lower()
+    if not t:
+        return None
+    if t == "today":
+        return today
+    if t == "tomorrow":
+        return today + dt.timedelta(days=1)
+    m = re.fullmatch(r"\+(\d+)d?", t)
+    if m:
+        return today + dt.timedelta(days=int(m.group(1)))
+    for i, name in enumerate(DAYS):
+        if name.startswith(t) and len(t) >= 2:
+            return today + dt.timedelta(days=(i - today.weekday() - 1) % 7 + 1)
+    return parse_iso(t)
+
+
+def parse_span(text):  # "21d" / "3w" -> days
+    m = re.fullmatch(r"(\d+)\s*([dw]?)", str(text).strip())
+    if not m:
+        return 21
+    return int(m.group(1)) * (7 if m.group(2) == "w" else 1)
+
+
+def ago(days):
+    return "today" if days == 0 else f"{days}d"
+
+
+# --------------------------------------------------------------------------- markdown
+TASK = re.compile(r"^- \[([ xX])\]\s?(.*)$")
+EMPTY_TASK = re.compile(r"^- \[ \]\s*$")
+COUNT = re.compile(r"\s*↻(\d+)\s*$")
+NOTE = re.compile(r"\s*\(([^()]*)\)\s*$")
+PLACEHOLDER_ITEMS = {"owner — task — due date"}
+LOG_FIELDS = ["Did", "Learned", "Stuck on", "Next"]
+
+
+def read(p):
+    return Path(p).read_text(encoding="utf-8").split("\n")
+
+
+def section(lines, prefix):
+    """(heading index, end index) of the first '## <prefix>…' section, else None."""
+    for i, line in enumerate(lines):
+        if line.startswith("## ") and line[3:].strip().lower().startswith(prefix.lower()):
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith("## "):
+                j += 1
+            return i, j
+    return None
+
+
+def insert_pos(lines, i, j):
+    """Where a new bullet goes in section (i, j): after its last bullet, else after a leading comment."""
+    last = None
+    for k in range(i + 1, j):
+        if lines[k].startswith("- "):
+            last = k
+    if last is not None:
+        return last + 1
+    k = i + 1
+    if k < j and lines[k].lstrip().startswith("<!--"):
+        while k < j and "-->" not in lines[k]:
+            k += 1
+        return k + 1
+    return i + 1
+
+
+def add_bullets(lines, prefix, items, heading=None):
+    """Add bullet lines to a section, dropping its empty '- [ ]' / '-' placeholders."""
+    if not items:
+        return lines
+    s = section(lines, prefix)
+    if not s:
+        lines = lines + (["", heading or "## " + prefix] if lines and lines[-1] != "" else [heading or "## " + prefix])
+        s = section(lines, prefix)
+    i, j = s
+    body = [l for l in lines[i + 1:j] if not (EMPTY_TASK.match(l) or l.strip() == "-")]
+    lines = lines[: i + 1] + body + lines[j:]
+    i, j = section(lines, prefix)
+    k = insert_pos(lines, i, j)
+    return lines[:k] + list(items) + lines[k:]
+
+
+def bullets(lines, prefix):
+    s = section(lines, prefix)
+    if not s:
+        return []
+    return [(k, lines[k][2:].strip()) for k in range(s[0] + 1, s[1])
+            if lines[k].startswith("- ") and lines[k][2:].strip() and not TASK.match(lines[k])]
+
+
+class Task:
+    def __init__(self, idx, section, done, text):
+        self.idx, self.section, self.done = idx, section, done
+        m = COUNT.search(text)
+        self.count = int(m.group(1)) if m else 0
+        self.base = COUNT.sub("", text).rstrip()
+        n = NOTE.search(self.base)
+        self.note = n.group(1) if n else ""
+        self.title = NOTE.sub("", self.base).strip() if n else self.base.strip()
+
+
+def tasks(lines):
+    out, sec = [], ""
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            sec = line[3:].strip().lower()
+            continue
+        m = TASK.match(line)
+        if m and m.group(2).strip() and m.group(2).strip().lower() not in PLACEHOLDER_ITEMS:
+            out.append(Task(i, sec, m.group(1) != " ", m.group(2).strip()))
+    return out
+
+
+def numbered(lines):  # the items `tend ls` numbers: Top 3 then Also
+    ts = tasks(lines)
+    return [t for t in ts if t.section.startswith("top")] + [t for t in ts if t.section.startswith("also")]
+
+
+def slugify(text):
+    s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    if len(s) > 60:
+        s = s[:61].rsplit("-", 1)[0]
+    return s
+
+
+def split_fields(text):
+    return [p.strip() for p in re.split(r"\s+(?:—|–|--)\s+", text)]
+
+
+# --------------------------------------------------------------------------- config & notes
+def parse_toml(text):
+    try:
+        import tomllib
+        return tomllib.loads(text)
+    except ImportError:
+        out = {}
+        for raw in text.splitlines():
+            line = re.sub(r'\s+#.*$', "", raw).strip()
+            if "=" not in line or line.startswith("#"):
+                continue
+            k, v = (s.strip() for s in line.split("=", 1))
+            if v.startswith("["):
+                out[k] = [x.strip().strip('"') for x in v.strip("[]").split(",") if x.strip()]
+            elif v.startswith('"'):
+                out[k] = v.strip('"')
+            elif v in ("true", "false"):
+                out[k] = v == "true"
+            else:
+                out[k] = int(v) if v.isdigit() else v
+        return out
+
+
+class Notes:
+    def __init__(self):
+        home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+        self.cfg_path = Path(os.environ.get("TEND_CONFIG") or home / "tend" / "config.toml")
+        self.cfg = dict(DEFAULTS)
+        if self.cfg_path.exists():
+            try:
+                self.cfg.update(parse_toml(self.cfg_path.read_text(encoding="utf-8")))
+            except Exception as e:  # noqa: BLE001 - any parse error is fatal and should say where
+                die(f"can't read {self.cfg_path}: {e}")
+        if os.environ.get("TEND_DIR"):
+            self.cfg["dir"] = os.environ["TEND_DIR"]
+        self.root = Path(os.path.expanduser(str(self.cfg["dir"])))
+        self.today = parse_iso(os.environ.get("TEND_TODAY", "")) or dt.date.today()
+        self.now = os.environ.get("TEND_NOW") or dt.datetime.now().strftime("%H:%M")
+        self.changed = False
+        me = self.cfg.get("me", ["me"])
+        self.me = {m.lower() for m in ([me] if isinstance(me, str) else me)} | {"me"}
+
+    # paths
+    def rel(self, p):
+        try:
+            return str(Path(p).relative_to(self.root))
+        except ValueError:
+            return str(p)
+
+    def daily(self, d):
+        return self.root / "daily" / f"{d.isoformat()}.md"
+
+    def dailies(self):
+        return sorted(p for p in (self.root / "daily").glob("????-??-??.md"))
+
+    def prev_daily(self, d):
+        older = [p for p in self.dailies() if p.stem < d.isoformat()]
+        return older[-1] if older else None
+
+    def render(self, name, title=""):
+        p = self.root / "templates" / name
+        text = p.read_text(encoding="utf-8") if p.exists() else TEMPLATES[name]
+        return text.replace("{{date}}", self.today.isoformat()).replace("{{title}}", title)
+
+    def write(self, p, lines):
+        p = Path(p)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("\n".join(lines) if isinstance(lines, list) else lines, encoding="utf-8")
+        self.changed = True
+
+    # state that isn't a note: what you kept on purpose, which Learned lines became TILs
+    def state(self):
+        p = self.root / ".tend" / "state.json"
+        return json.loads(p.read_text()) if p.exists() else {}
+
+    def save_state(self, st):
+        p = self.root / ".tend" / "state.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(st, indent=1, sort_keys=True))
+
+    def editor(self):
+        return str(self.cfg.get("editor") or os.environ.get("VISUAL") or os.environ.get("EDITOR") or "")
+
+    def open(self, path, line=None, quiet=False):
+        ed = self.editor()
+        interactive = sys.stdin.isatty() and sys.stdout.isatty() and not os.environ.get("TEND_NO_EDIT")
+        if not ed or not interactive:
+            return
+        if not quiet:
+            print(c(f"Opening {self.rel(path)} in {Path(ed.split()[0]).name}…", "d"))
+        subprocess.call(ed.split() + ([f"+{line}"] if line else []) + [str(path)])
+
+    def autocommit(self, what):
+        if not (self.changed and self.cfg.get("autocommit") and (self.root / ".git").exists()):
+            return
+        subprocess.run(["git", "-C", str(self.root), "add", "-A"], capture_output=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-qm", f"tend {what}"], capture_output=True)
+
+    def need_root(self):
+        if not self.root.exists():
+            die(f"no notes folder at {self.root}. Run: tend init {self.root}")
+
+
+# --------------------------------------------------------------------------- daily
+def ensure_daily(n):
+    """Create today's daily if needed, carrying forward every unchecked item. Returns (path, info|None)."""
+    path = n.daily(n.today)
+    if path.exists():
+        return path, None
+    info = {"prev": None, "parked": [], "caught": [], "scheduled": []}
+    prev = n.prev_daily(n.today)
+    if prev:
+        info["prev"] = parse_iso(prev.stem)
+        seen = set()
+        for t in tasks(read(prev)):
+            if t.done or t.base.lower() in seen:
+                continue
+            seen.add(t.base.lower())
+            (info["parked"] if t.section.startswith("carry") else info["caught"]).append(t)
+    info["scheduled"] = pop_scheduled(n)
+    lines = n.render("daily.md").split("\n")
+    top = [f"- [ ] {s}" for s in info["scheduled"]]
+    also = [f"- [ ] {t.base} ↻{t.count + 1}" for t in info["parked"] + info["caught"]]
+    lines = add_bullets(lines, "top 3", top[:3])
+    lines = add_bullets(lines, "also", top[3:] + also)
+    n.write(path, lines)
+    return path, info
+
+
+def pop_scheduled(n):
+    p = n.root / "daily" / "scheduled.md"
+    if not p.exists():
+        return []
+    due, keep = [], []
+    for line in read(p):
+        m = re.match(r"^- \[ \] (\d{4}-\d{2}-\d{2}) — (.*)$", line)
+        if m and parse_iso(m.group(1)) <= n.today:
+            due.append(m.group(2))
+        else:
+            keep.append(line)
+    if due:
+        n.write(p, keep)
+    return due
+
+
+def add_log_line(n, path, text):
+    lines = read(path)
+    s = section(lines, "log")
+    entry = f"- {n.now} — {text}"
+    if s:
+        for k in range(s[0] + 1, s[1]):
+            if lines[k].startswith("- HH:MM"):
+                lines[k] = entry
+                n.write(path, lines)
+                return
+    n.write(path, add_bullets(lines, "log", [entry], "## Log"))
+
+
+def print_carried(info):
+    prev = info["prev"]
+    if not prev:
+        print(c("First daily here, so there's nothing to carry.", "d"))
+    item = lambda t: "  " + c("○", "d") + " " + pad(cut(t.title + (f" ({t.note})" if t.note else ""), 62), 64) + count_mark(t.count + 1)
+    if info["parked"]:
+        print(f"Carried {len(info['parked'])} item{'s' * (len(info['parked']) != 1)} from {c(fmt_day(prev)[:3] + ' ' + fmt_day(prev)[4:], 'B')} into today's Also")
+        for t in info["parked"]:
+            print(item(t))
+    elif prev:
+        print(f"Nothing parked under Carry over on {fmt_day(prev)}.")
+    if info["caught"]:
+        print()
+        k = len(info["caught"])
+        print(f"Caught {k} unchecked item{'s' * (k != 1)} you didn't park under Carry over")
+        for t in info["caught"]:
+            print(item(t))
+    if info["scheduled"]:
+        print()
+        print(f"Scheduled for today, now in Top 3:")
+        for s in info["scheduled"]:
+            print("  " + c("○", "d") + " " + s)
+
+
+def count_mark(k, limit=3):
+    return c(f"↻{k}", "aB" if k >= limit else "d")
+
+
+def decide_stuck(n, path):
+    """Ask about every item that has moved `carry_limit` times and wasn't kept today."""
+    limit = int(n.cfg.get("carry_limit", 3))
+    st = n.state()
+    kept = st.setdefault("kept", {})
+    for t in tasks(read(path)):
+        if t.done or t.count < limit or kept.get(t.base.lower()) == n.today.isoformat():
+            continue
+        print()
+        print(c("!", "aB") + " " + c(f'"{t.title}"', "B") + f" has moved {t.count} times. Decide now:")
+        print("  " + "   ".join(c(f"[{k}]", "a") + " " + lbl for k, lbl in
+                                [("p", "promote to a project"), ("s", "schedule a day"),
+                                 ("k", "keep one more day"), ("d", "drop it")]))
+        ans = ask_choice(c("› ", "aB"), "pskd", "k")
+        resolve_item(n, path, t, ans, kept)
+    n.save_state(st)
+
+
+def resolve_item(n, path, t, ans, kept=None, indent="  "):
+    """Apply a decision to one daily item: p promote, s schedule, k keep, d drop, x done."""
+    lines = read(path)
+    idx = next((x.idx for x in tasks(lines) if x.base == t.base), None)
+    if idx is None:
+        return
+    if ans == "x":
+        lines[idx] = lines[idx].replace("- [ ]", "- [x]", 1)
+        n.write(path, lines)
+        print(indent + c("✓", "g") + " done")
+    elif ans == "k":
+        if kept is not None:
+            kept[t.base.lower()] = n.today.isoformat()
+        print(indent + f"Kept at ↻{t.count}. tend asks again tomorrow, and again in the weekly review.")
+    elif ans == "d":
+        del lines[idx]
+        n.write(path, lines)
+        add_log_line(n, path, f'dropped "{t.title}" (moved {t.count}×)')
+        print(indent + c("✓", "g") + f' Dropped. Logged: {n.now} — dropped "{t.title}" (moved {t.count}×)')
+    elif ans == "s":
+        when = None
+        for _ in range(3):
+            when = parse_day(ask(indent + "which day " + c("›", "a") + " "), n.today)
+            if when and when > n.today:
+                break
+            print(indent + c("say mon…sun, tomorrow, +3d or YYYY-MM-DD (after today)", "d"))
+            when = None
+        if not when:
+            print(indent + "Not scheduled; it stays on today's list.")
+            return
+        sp = n.root / "daily" / "scheduled.md"
+        old = read(sp) if sp.exists() else ["# Scheduled", "<!-- tend d moves these into Top 3 on their day. -->"]
+        n.write(sp, [l for l in old if l.strip()] + [f"- [ ] {when.isoformat()} — {t.title}", ""])
+        lines = read(path)
+        del lines[idx]
+        n.write(path, lines)
+        print(indent + c("✓", "g") + f" Scheduled for {fmt_day(when)}. It joins that day's Top 3 with ↻ reset.")
+    elif ans == "p":
+        promote_item(n, path, t, indent)
+
+
+def promote_item(n, path, t, indent="  "):
+    slug = slugify(t.title)
+    d = n.root / "projects" / slug
+    if d.exists():
+        print(indent + f"projects/{slug}/ already exists; linking the item to it.")
+    else:
+        nxt = ask(indent + "next action " + c("›", "g") + " ")
+        brief = n.render("project-brief.md", t.title).split("\n")
+        if nxt:
+            brief = set_next(brief, nxt)
+        n.write(d / "brief.md", brief)
+        log = n.render("project-log.md", t.title).split("\n")
+        log = set_log_field(log, n.today.isoformat(), "Did",
+                            f"promoted from daily/{n.today.isoformat()}.md after moving {t.count} times")
+        if nxt:
+            log = set_log_field(log, n.today.isoformat(), "Next", nxt)
+        n.write(d / "log.md", log)
+        print(indent + c("+", "g") + f" projects/{slug}/   " + c("brief.md · log.md", "d"))
+    lines = read(path)
+    idx = next((x.idx for x in tasks(lines) if x.base == t.base), None)
+    if idx is not None:
+        del lines[idx]
+        n.write(path, lines)
+    add_log_line(n, path, f'promoted "{t.title}" to projects/{slug}/')
+    print(indent + c("✓", "g") + " Moved off today's daily. The log starts with where it came from.")
+
+
+def cmd_daily(n, args):
+    n.need_root()
+    path, info = ensure_daily(n)
+    print(c(f"{fmt_day(n.today)} · {n.now}", "d"))
+    if info:
+        print_carried(info)
+    else:
+        items = numbered(read(path))
+        top = [t for t in items if t.section.startswith("top")]
+        print(f"{n.rel(path)} · Top 3: {sum(t.done for t in top)} of {len(top)} done · "
+              f"{len(items) - len(top)} in Also")
+    decide_stuck(n, path)
+    if "--no-edit" not in args:
+        print()
+        n.open(path)
+    n.autocommit("daily")
+
+
+def cmd_add(n, args):
+    n.need_root()
+    top = "--top" in args
+    text = " ".join(a for a in args if a != "--top").strip()
+    if not text:
+        die('what should I add? tend + "Ask Lee for staging DB quota"')
+    path, info = ensure_daily(n)
+    if info:
+        print(c(f"started {n.rel(path)}, carrying {len(info['parked']) + len(info['caught'])} item(s)", "d"))
+    lines = read(path)
+    where = "also"
+    if top:
+        if len([t for t in tasks(lines) if t.section.startswith("top")]) >= 3:
+            print(c("Top 3 is full, so this goes in Also.", "a"))
+        else:
+            where = "top 3"
+    lines = add_bullets(lines, where, [f"- [ ] {text}"])
+    n.write(path, lines)
+    num = next(i for i, t in enumerate(numbered(lines), 1) if t.base == text)
+    print("  " + c("+", "g") + f" {'Top 3' if where == 'top 3' else 'Also'} #{num} " + c(f"· {n.rel(path)}", "d"))
+    n.autocommit("add")
+
+
+def cmd_note(n, args):
+    n.need_root()
+    proj = None
+    if args[:1] == ["-p"] and len(args) > 1:
+        proj, args = args[1], args[2:]
+    text = " ".join(args).strip()
+    if not text:
+        die('what happened? tend . "Root cause: tests share one cart id"')
+    if not proj:
+        path, _ = ensure_daily(n)
+        add_log_line(n, path, text)
+        print("  " + c(n.now, "a") + " — logged in " + c(n.rel(path), "d"))
+    else:
+        slug = resolve_project(n, proj)
+        field, body = "Did", text
+        m = re.match(r"^(did|learned|stuck|stuck on|next)\s*:\s*(.+)$", text, re.I)
+        if m:
+            field = {"did": "Did", "learned": "Learned", "stuck": "Stuck on", "stuck on": "Stuck on",
+                     "next": "Next"}[m.group(1).lower()]
+            body = m.group(2).strip()
+        log = n.root / "projects" / slug / "log.md"
+        lines = ensure_log_entry(n, read(log) if log.exists() else n.render("project-log.md", slug).split("\n"))
+        n.write(log, set_log_field(lines, n.today.isoformat(), field, body))
+        if field == "Next":
+            brief = n.root / "projects" / slug / "brief.md"
+            if brief.exists():
+                n.write(brief, set_next(read(brief), body))
+        print("  " + c("→", "g") + f" {field} " + c(f"· {n.rel(log)} · {n.today.isoformat()}", "d"))
+    n.autocommit("note")
+
+
+def cmd_ls(n, args):
+    n.need_root()
+    path = n.daily(n.today)
+    if not path.exists():
+        print(c(f"No daily for {fmt_day(n.today)} yet. tend d starts one.", "d"))
+        return
+    items = numbered(read(path))
+    sec = None
+    for i, t in enumerate(items, 1):
+        s = "TOP 3" if t.section.startswith("top") else "ALSO"
+        if s != sec:
+            print(c(s, "aB"))
+            sec = s
+        mark = c("✓", "g") if t.done else c("○", "d")
+        title = c(t.title, "d") if t.done else t.title
+        right = c(t.note, "b") if t.note else (count_mark(t.count) if t.count else "")
+        print(f"  {i} {mark} " + (pad(title, 62) + right if right else title))
+    if not items:
+        print(c("Nothing on today's list. tend + \"…\" adds one.", "d"))
+
+
+def cmd_check(n, args):
+    n.need_root()
+    undo = "-u" in args
+    nums = [a for a in args if a != "-u"]
+    path = n.daily(n.today)
+    if not path.exists():
+        die("no daily for today yet (tend d)")
+    lines = read(path)
+    items = numbered(lines)
+    if not nums or not all(a.isdigit() for a in nums):
+        die("tend x takes item numbers from tend ls, like: tend x 2 8")
+    bad = [a for a in nums if not 1 <= int(a) <= len(items)]
+    if bad:
+        die(f"no item {', '.join(bad)} (tend ls shows 1–{len(items)})")
+    done = []
+    for a in nums:
+        t = items[int(a) - 1]
+        lines[t.idx] = re.sub(r"^- \[[ xX]\]", "- [ ]" if undo else "- [x]", lines[t.idx])
+        done.append(t.title)
+    n.write(path, lines)
+    top = [t for t in numbered(lines) if t.section.startswith("top")]
+    mark = c("○", "d") if undo else c("✓", "g")
+    print("  " + "   ".join(f"{mark} {d}" for d in done) + "   " +
+          c(f"Top 3: {sum(t.done for t in top)} of {len(top)}", "d"))
+    n.autocommit("check")
+
+
+# --------------------------------------------------------------------------- projects
+def projects(n):
+    d = n.root / "projects"
+    if not d.exists():
+        return []
+    return sorted(p.name for p in d.iterdir() if p.is_dir() and not p.name.startswith(("_", ".")))
+
+
+def resolve_project(n, name, must=True):
+    slugs = projects(n)
+    q = slugify(name)
+    if q in slugs:
+        return q
+    hits = [s for s in slugs if q and q in s] or \
+           [s for s in slugs if q and all(w in s for w in q.split("-"))]
+    if len(hits) == 1:
+        return hits[0]
+    if not must:
+        return None
+    if hits:
+        die(f'"{name}" matches {", ".join(hits)}. Be more specific.')
+    die(f'no project matches "{name}". Start one with: tend p --new "{name}"')
+
+
+def get_next(lines):
+    b = bullets(lines, "next action")
+    return b[0][1] if b else ""
+
+
+def set_next(lines, text):
+    s = section(lines, "next action")
+    if not s:
+        return lines + ["", "## Next action", f"- {text}"]
+    i, j = s
+    for k in range(i + 1, j):
+        if lines[k].startswith("-"):
+            lines[k] = f"- {text}"
+            return lines
+    k = insert_pos(lines, i, j)
+    return lines[:k] + [f"- {text}"] + lines[k:]
+
+
+def ensure_log_entry(n, lines):
+    if section(lines, n.today.isoformat()):
+        return lines
+    tpl = n.render("project-log.md", "").split("\n")
+    s = section(tpl, n.today.isoformat())
+    entry = tpl[s[0]:s[1]] if s else [f"## {n.today.isoformat()}"] + [f"- {f}:" for f in LOG_FIELDS]
+    while lines and not lines[-1].strip():
+        lines = lines[:-1]
+    while entry and not entry[-1].strip():
+        entry = entry[:-1]
+    return lines + [""] + entry + [""]
+
+
+def set_log_field(lines, date, field, text):
+    s = section(lines, date)
+    if not s:
+        return lines
+    i, j = s
+    for k in range(i + 1, j):
+        m = re.match(rf"^- {re.escape(field)}:\s*(.*)$", lines[k])
+        if m:
+            cur = m.group(1).strip()
+            lines[k] = f"- {field}: " + (f"{cur}; {text}" if cur else text)
+            return lines
+    k = insert_pos(lines, i, j)
+    return lines[:k] + [f"- {field}: {text}"] + lines[k:]
+
+
+def log_dates(path):
+    if not path.exists():
+        return []
+    return sorted(d for d in (parse_iso(l[3:]) for l in read(path) if re.match(r"^## \d{4}-\d{2}-\d{2}", l)) if d)
+
+
+def started(path):
+    if not path.exists():
+        return None
+    for line in read(path)[:4]:
+        m = re.match(r"^Started:\s*(\d{4}-\d{2}-\d{2})", line)
+        if m:
+            return parse_iso(m.group(1))
+    return None
+
+
+def name_width(rows):
+    return max([17] + [len(r["slug"]) + 2 for r in rows])
+
+
+def project_rows(n):
+    stale = parse_span(n.cfg.get("stale_after", "21d"))
+    rows = []
+    for slug in projects(n):
+        d = n.root / "projects" / slug
+        brief = read(d / "brief.md") if (d / "brief.md").exists() else []
+        dates = log_dates(d / "log.md")
+        last = (n.today - dates[-1]).days if dates else None
+        st = started(d / "brief.md")
+        rows.append({"slug": slug, "next": get_next(brief), "last": last, "new": st == n.today,
+                     "stale": last is not None and last > stale,
+                     "health": tracker_health(n, slug)})
+    return rows
+
+
+def health_word(text):
+    t = (text or "").lower()
+    found = [w for w, e in (("green", "🟢"), ("yellow", "🟡"), ("red", "🔴")) if w in t or e in t]
+    return found[0] if len(found) == 1 else ""
+
+
+def health_dot(word):
+    return c("●", {"green": "g", "yellow": "a", "red": "r"}.get(word, "d")) + " " + (word or "unset")
+
+
+def tracker_health(n, slug):
+    p = n.root / "shared" / f"{slug}.md"
+    return parse_tracker(read(p))["health"] if p.exists() else None
+
+
+def cmd_project(n, args):
+    n.need_root()
+    flags = {a for a in args if a.startswith("--")}
+    name = " ".join(a for a in args if not a.startswith("--")).strip()
+    if not name:
+        rows = project_rows(n)
+        if not rows:
+            print(c('No projects yet. tend p "Garden planner" starts one.', "d"))
+            return
+        w = name_width(rows)
+        print("  " + pad(c("PROJECT", "dB"), w) + pad(c("NEXT ACTION", "dB"), 41) + pad(c("LAST LOG", "dB"), 11) + c("TEAM", "dB"))
+        for r in rows:
+            nxt = cut(r["next"], 39) if r["next"] else c("no next action", "a")
+            last = "—" if r["last"] is None else ago(r["last"])
+            if r["new"]:
+                last = c("new", "g")
+            elif r["stale"]:
+                last = c(f"{r['last']}d stale", "a")
+            team = health_dot(r["health"]) if r["health"] is not None else ""
+            print("  " + pad(r["slug"], w) + pad(nxt, 41) + (pad(last, 11) + team if team else last))
+        return
+    if flags & {"--archive", "--log"}:
+        slug = resolve_project(n, name)
+    else:
+        slug = None if "--new" in flags else resolve_project(n, name, must=False)
+    if slug is None:
+        slug = slugify(name)
+        d = n.root / "projects" / slug
+        if d.exists():
+            die(f"projects/{slug}/ already exists")
+        n.write(d / "log.md", n.render("project-log.md", name))
+        n.write(d / "brief.md", n.render("project-brief.md", name))
+        print("  " + c("+", "g") + f" projects/{slug}/   " + c("brief.md · log.md", "d"))
+        n.open(d / "brief.md")
+        n.autocommit("project")
+        return
+    d = n.root / "projects" / slug
+    if "--archive" in flags:
+        dest = n.root / "projects" / "_archive" / slug
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if dest.exists():
+            die(f"projects/_archive/{slug}/ already exists")
+        shutil.move(str(d), str(dest))
+        n.changed = True
+        print("  " + c("→", "g") + f" projects/_archive/{slug}/ " + c("· brief and log kept, off the dashboard", "d"))
+        n.autocommit("archive")
+        return
+    target = d / ("log.md" if "--log" in flags else "brief.md")
+    print("  " + c(f"opens {n.rel(target)}" + ("" if "--log" in flags else f" · tend p {name} --log opens the log"), "d"))
+    n.open(target, quiet=True)
+
+
+def cmd_log(n, args):
+    n.need_root()
+    vals, rest, i = {}, [], 0
+    names = {"--did": "Did", "--learned": "Learned", "--stuck": "Stuck on", "--next": "Next"}
+    while i < len(args):
+        if args[i] in names and i + 1 < len(args):
+            vals[names[args[i]]] = args[i + 1]
+            i += 2
+        else:
+            rest.append(args[i])
+            i += 1
+    if not rest:
+        die("which project? tend l garden")
+    slug = resolve_project(n, " ".join(rest))
+    log = n.root / "projects" / slug / "log.md"
+    print(c(slug, "gB") + c(f" · log · {n.today.isoformat()}", "d"))
+    if not vals:
+        for f in LOG_FIELDS:
+            ans = ask("  " + pad(c(f, "d"), 10) + c("›", "g") + " ")
+            if ans:
+                vals[f] = ans
+    else:
+        for f in LOG_FIELDS:
+            if f in vals:
+                print("  " + pad(c(f, "d"), 10) + c("›", "g") + " " + vals[f])
+    if not vals:
+        print(c("  nothing to log", "d"))
+        return
+    lines = ensure_log_entry(n, read(log) if log.exists() else n.render("project-log.md", slug).split("\n"))
+    for f in LOG_FIELDS:
+        if f in vals:
+            lines = set_log_field(lines, n.today.isoformat(), f, vals[f])
+    n.write(log, lines)
+    print("  " + c("✓", "g") + f" appended to {n.rel(log)}")
+    if "Next" in vals:
+        brief = n.root / "projects" / slug / "brief.md"
+        n.write(brief, set_next(read(brief) if brief.exists() else n.render("project-brief.md", slug).split("\n"), vals["Next"]))
+        print("  " + c("✓", "g") + " brief.md Next action is now: " + vals["Next"])
+    n.autocommit("log")
+
+
+def cmd_promote(n, args):
+    n.need_root()
+    if len(args) != 1 or not args[0].isdigit():
+        die("tend promote takes one item number from tend ls")
+    path = n.daily(n.today)
+    if not path.exists():
+        die("no daily for today yet (tend d)")
+    items = numbered(read(path))
+    k = int(args[0])
+    if not 1 <= k <= len(items):
+        die(f"no item {k} (tend ls shows 1–{len(items)})")
+    promote_item(n, path, items[k - 1])
+    n.autocommit("promote")
+
+
+# --------------------------------------------------------------------------- TILs
+VERBS = set("""is are was were be been being am can could will would should must may might do does did done
+has have had lets let makes make made needs need uses use used runs run gets get got takes take returns return
+skip skips skipped share shares cap caps beat beats beats win wins keep keeps keeps fail fails break breaks breaks
+means mean works work stops stop starts start sorts sort holds hold beats wants want goes go comes come shows show
+turns turn adds add drops drop allows allow lets prevents prevent requires require saves save costs cost""".split())
+
+
+def topic_reasons(title):
+    words = re.findall(r"[A-Za-z0-9'’.+-]+", title)
+    has_verb = any(w.lower() in VERBS or w.lower().endswith(("ed", "n't")) for w in words)
+    reasons = []
+    if len(words) < 4:
+        reasons.append(f"{len(words)} word{'s' * (len(words) != 1)}")
+    if not has_verb:
+        reasons.append("no verb")
+    return reasons if (len(words) < 4 or (not has_verb and len(words) < 6)) else []
+
+
+def til_files(n):
+    return sorted((n.root / "til").glob("*.md"), reverse=True)
+
+
+def til_title(p):
+    for line in read(p)[:3]:
+        if line.startswith("# TIL:"):
+            return line[6:].strip()
+    return p.stem
+
+
+def create_til(n, title, context=None, source=None, indent="  "):
+    p = n.root / "til" / f"{n.today.isoformat()}-{slugify(title)}.md"
+    if p.exists():
+        print(indent + c(f"exists: {n.rel(p)}", "d"))
+        return p
+    lines = n.render("til.md", title).split("\n")
+    for k, line in enumerate(lines):
+        if context and line.startswith("**Context:**"):
+            lines[k] = f"**Context:** {context}"
+        if source and line.startswith("**Source:**"):
+            lines[k] = f"**Source:** {source}"
+    n.write(p, lines)
+    print(indent + c("+", "g") + f" {n.rel(p)}")
+    return p
+
+
+def learned_lines(n):
+    out = []
+    for slug in projects(n):
+        log = n.root / "projects" / slug / "log.md"
+        if not log.exists():
+            continue
+        date = None
+        for line in read(log):
+            if re.match(r"^## \d{4}-\d{2}-\d{2}", line):
+                date = parse_iso(line[3:])
+            m = re.match(r"^- Learned:\s*(.+)$", line)
+            if m and date:
+                for part in m.group(1).split("; "):
+                    if part.strip():
+                        out.append({"slug": slug, "date": date, "text": part.strip()})
+    return out
+
+
+def harvest(n, indent=""):
+    st = n.state()
+    done = set(st.get("harvested", []))
+    titles = {til_title(p).lower() for p in til_files(n)}
+    cands = [x for x in learned_lines(n)
+             if x["text"].lower() not in titles and f"{x['slug']}|{x['text']}" not in done]
+    if not cands:
+        print(indent + c("No new Learned lines in project logs.", "d"))
+        return 0
+    k = len(cands)
+    print(indent + f"{k} Learned line{'s' * (k != 1)} in project logs {'that are not TILs' if k != 1 else 'that is not a TIL'} yet")
+    for i, x in enumerate(cands, 1):
+        print(indent + f"  {c(str(i), 'v')} " + pad(cut(x["text"], 48), 50) + pad(c(x["slug"], "d"), 16) + c(fmt_short(x["date"]), "d"))
+    ans = ask(indent + "  " + c("numbers, all, or enter for none", "d") + " " + c("›", "v") + " ")
+    picks = list(range(1, len(cands) + 1)) if ans.lower() == "all" else \
+        [int(a) for a in re.findall(r"\d+", ans) if 1 <= int(a) <= len(cands)]
+    for i in picks:
+        x = cands[i - 1]
+        create_til(n, x["text"][0].upper() + x["text"][1:],
+                   context=f"from the {x['slug']} log, {fmt_short(x['date'])}",
+                   source=f"projects/{x['slug']}/log.md", indent=indent + "  ")
+        done.add(f"{x['slug']}|{x['text']}")
+    st["harvested"] = sorted(done)
+    n.save_state(st)
+    return len(picks)
+
+
+def cmd_til(n, args):
+    n.need_root()
+    if "--harvest" in args:
+        harvest(n)
+        n.autocommit("til harvest")
+        return
+    force = "-f" in args or "--force" in args
+    limit = 10
+    if "-n" in args:
+        i = args.index("-n")
+        limit = int(args[i + 1]) if i + 1 < len(args) and args[i + 1].isdigit() else limit
+        args = args[:i] + args[i + 2:]
+    title = " ".join(a for a in args if a not in ("-f", "--force")).strip()
+    if not title:
+        files = til_files(n)
+        if not files:
+            print(c('No TILs yet. tend t "Partial indexes skip rows that fail the WHERE clause"', "d"))
+        for p in files[:limit]:
+            d = parse_iso(p.stem[:10])
+            print("  " + pad(c(fmt_short(d) if d else "", "d"), 8) + til_title(p))
+        if len(files) > limit:
+            print("  " + c(f"… {len(files) - limit} more · tend f --til <words> to search them", "d"))
+        return
+    reasons = [] if force else topic_reasons(title)
+    if reasons:
+        print(c("?", "vB") + f' "{title}" reads like a topic ' + c(f"({', '.join(reasons)})", "d") + ".")
+        print("  Write the claim you'd want to find later, like \"X does Y when Z\".")
+        title = ask("  title " + c("›", "v") + " ", title)
+    p = create_til(n, title)
+    n.open(p, quiet=True)
+    n.autocommit("til")
+
+
+# --------------------------------------------------------------------------- meetings
+def meeting_files(n):
+    return sorted((n.root / "meetings").glob("*.md"))
+
+
+def meeting_name(p):
+    first = read(p)[0] if p.exists() else ""
+    return re.sub(r"^#\s*", "", first).split(" — ")[0].strip() or p.stem
+
+
+def parse_meeting(n, p):
+    lines = read(p)
+    m = {"path": p, "name": meeting_name(p), "project": "", "closed": False, "attendees": "",
+         "date": parse_iso(p.stem[:10]), "items": [], "decisions": []}
+    for line in lines[:8]:
+        if line.startswith("Project:"):
+            m["project"] = line[8:].strip()
+        if line.startswith("Closed:"):
+            m["closed"] = True
+        if line.startswith("Attendees:"):
+            m["attendees"] = line[10:].strip()
+    s = section(lines, "action items")
+    if s:
+        for t in tasks(lines[s[0]:s[1]]):
+            if t.done:
+                continue
+            parts = split_fields(t.base)
+            owner, task, due = ("", parts[0], "") if len(parts) == 1 else \
+                (parts[0], parts[1], parts[2] if len(parts) > 2 else "")
+            o = owner.lower()
+            kind = "me" if o in n.me else ("none" if o in ("", "?", "none", "nobody", "tbd", "—", "-") else "other")
+            m["items"].append({"owner": owner, "task": task, "due": "" if due in ("—", "-") else due, "kind": kind})
+    for _, text in bullets(lines, "decisions"):
+        parts = split_fields(text)
+        m["decisions"].append({"text": parts[0], "by": parts[1] if len(parts) > 1 else "",
+                               "why": parts[2] if len(parts) > 2 else ""})
+    return m
+
+
+def open_meetings(n, days=14):
+    out = []
+    for p in meeting_files(n):
+        m = parse_meeting(n, p)
+        if not m["closed"] and m["items"] and m["date"] and (n.today - m["date"]).days <= days:
+            out.append(m)
+    return out
+
+
+def cmd_meeting(n, args):
+    n.need_root()
+    proj, yes, close, rest, i = None, False, False, [], 0
+    while i < len(args):
+        a = args[i]
+        if a == "-p" and i + 1 < len(args):
+            proj = args[i + 1]
+            i += 2
+            continue
+        if a in ("-y", "--yes"):
+            yes = True
+        elif a == "--close":
+            close = True
+        else:
+            rest.append(a)
+        i += 1
+    name = " ".join(rest).strip()
+    if close:
+        targets = [parse_meeting(n, p) for p in meeting_files(n)]
+        if name:
+            q = slugify(name)
+            targets = [m for m in targets if q in m["path"].stem]
+        else:
+            targets = [m for m in targets if not m["closed"] and m["items"]]
+        if not targets:
+            print(c("No open meetings with action items to route.", "d"))
+            return
+        route_meeting(n, targets[-1], yes=yes, project=proj)
+        n.autocommit("meeting close")
+        return
+    if not name:
+        for p in meeting_files(n)[-10:][::-1]:
+            m = parse_meeting(n, p)
+            status = c("closed", "g") if m["closed"] else (c(f"{len(m['items'])} to route", "a") if m["items"] else c("open", "d"))
+            print("  " + pad(c(fmt_short(m["date"]) if m["date"] else "", "d"), 8) + pad(cut(m["name"], 40), 42) + status)
+        return
+    p = n.root / "meetings" / f"{n.today.isoformat()}-{slugify(name)}.md"
+    if p.exists():
+        print("  " + c(f"exists: {n.rel(p)}", "d"))
+        n.open(p)
+        return
+    lines = n.render("meeting.md", name).split("\n")
+    slug = resolve_project(n, proj) if proj else ""
+    earlier = [q for q in meeting_files(n) if q.stem[11:] == slugify(name)]
+    copied = parse_meeting(n, earlier[-1])["attendees"] if earlier else ""
+    have_project_line = any(l.startswith("Project:") for l in lines)
+    for k, line in enumerate(lines):
+        if line.startswith("Attendees:") and copied:
+            lines[k] = f"Attendees: {copied}"
+        if line.startswith("Project:"):
+            lines[k] = f"Project: {slug}"
+    if slug and not have_project_line:
+        lines.insert(1, f"Project: {slug}")
+    n.write(p, lines)
+    print("  " + c("+", "g") + f" {n.rel(p)}" + (c(f" · linked to {slug}", "d") if slug else ""))
+    if copied:
+        print("  " + c(f"attendees copied from the last {name}", "d"))
+    n.open(p)
+    n.autocommit("meeting")
+
+
+def route_meeting(n, m, yes=False, project=None):
+    slug = project and resolve_project(n, project) or m["project"]
+    k, d = len(m["items"]), len(m["decisions"])
+    print(c(n.rel(m["path"]), "b") + c(f" · {k} action item{'s' * (k != 1)} · {d} decision{'s' * (d != 1)}", "d"))
+    needs_tracker = any(it["kind"] != "me" for it in m["items"]) or m["decisions"]
+    if needs_tracker and not slug:
+        slug = ask("  which project's tracker gets the team items? " + c("›", "b") + " ")
+        if not slug:
+            die("no project given; add 'Project: <name>' to the meeting or pass -p")
+        slug = resolve_project(n, slug, must=False) or slugify(slug)
+    print()
+    row = lambda a, o, du, g: "  " + pad(a, 36) + pad(o, 8) + pad(du, 8) + g
+    print(row(c("ACTION ITEM", "dB"), c("OWNER", "dB"), c("DUE", "dB"), c("GOES TO", "dB")))
+    for it in m["items"]:
+        dest = {"me": c("daily · Also", "a"), "other": c(f"shared/{slug}", "r"),
+                "none": c("shared", "r") + c(" · #blocked", "a")}[it["kind"]]
+        owner = it["owner"] if it["kind"] != "none" else c("none", "a")
+        print(row(c("○", "d") + " " + cut(it["task"], 32), owner, it["due"] or "—", dest))
+    if m["decisions"]:
+        print()
+        print("  " + pad(c("DECISION", "dB"), 44) + c("BY", "dB"))
+        for x in m["decisions"]:
+            print("  " + pad(cut(x["text"], 42), 44) + (x["by"] or c("—", "d")))
+    print()
+    ans = "y" if yes else ask_choice("  route all? " + c("[y] yes  [e] edit  [n] not now", "d") + " " + c("›", "b") + " ", "yen", "n")
+    if ans == "e":
+        n.open(m["path"])
+        return 0
+    if ans != "y":
+        print(c("  Nothing routed.", "d"))
+        return 0
+    mine = [it for it in m["items"] if it["kind"] == "me"]
+    team = [it for it in m["items"] if it["kind"] != "me"]
+    origin = f"from {m['name']}"
+    if mine:
+        path, _ = ensure_daily(n)
+        lines = add_bullets(read(path), "also",
+                            [f"- [ ] {it['task']} ({origin}" + (f", due {it['due']})" if it["due"] else ")") for it in mine])
+        n.write(path, lines)
+    if team or m["decisions"]:
+        tp = n.root / "shared" / f"{slug}.md"
+        lines = read(tp) if tp.exists() else n.render("shared-status.md", slug).split("\n")
+        for it in team:
+            blocked = it["kind"] == "none"
+            lines = add_row(lines, [it["task"], "—" if blocked else it["owner"], "blocked" if blocked else "to do",
+                                    it["due"] or "—", origin])
+            if blocked:
+                when = fmt_short(m["date"]) if m["date"] else ""
+                lines = add_bullets(lines, "blocked", [f"- {it['task']} · no owner · {origin}, {when} #blocked"])
+        for x in m["decisions"]:
+            lines = add_decision(lines, n.today, x["text"], x["by"], x["why"] or origin)
+        lines = set_tracker_fields(lines, updated=n.today.isoformat())
+        n.write(tp, lines)
+    lines = read(m["path"])
+    at = next((k for k, l in enumerate(lines[:8]) if l.startswith(("Project:", "Tags:"))), 0)
+    lines.insert(at + 1, f"Closed: {n.today.isoformat()} · routed {len(m['items'])} items, {len(m['decisions'])} decisions")
+    n.write(m["path"], lines)
+    parts = []
+    if mine:
+        parts.append(f"{len(mine)} to daily/{n.today.isoformat()}.md")
+    if team:
+        parts.append(f"{len(team)} to shared/{slug}.md")
+    if parts:
+        print("  " + c("✓", "g") + " " + c(" · ", "d").join(parts))
+    if m["decisions"]:
+        print("  " + c("✓", "g") + f" {len(m['decisions'])} decision{'s' * (len(m['decisions']) != 1)} added to the decisions log, dated and attributed")
+    print("  " + c("✓", "g") + " meeting closed " + c("· tend won't ask about it again", "d"))
+    return len(m["items"])
+
+
+# --------------------------------------------------------------------------- shared trackers
+def trackers(n):
+    return sorted((n.root / "shared").glob("*.md"))
+
+
+def parse_tracker(lines):
+    t = {"owner": "", "updated": None, "health": "", "rows": [], "blocked": [], "decisions": [], "title": ""}
+    if lines and lines[0].startswith("# "):
+        t["title"] = lines[0][2:].split(" — ")[0].strip()
+    for line in lines[:6]:
+        if "Last updated:" in line or line.startswith("Owner:"):
+            for key, pat in (("owner", r"Owner:\s*([^·]*)"), ("updated", r"Last updated:\s*([^·]*)"),
+                             ("health", r"Health:\s*(.*)$")):
+                mm = re.search(pat, line)
+                if mm:
+                    t[key] = mm.group(1).strip()
+    t["updated"] = parse_iso(t["updated"]) if t["updated"] else None
+    t["health"] = health_word(t["health"])
+    s = section(lines, "this week")
+    if s:
+        table = [l for l in lines[s[0] + 1:s[1]] if l.strip().startswith("|")]
+        if table:
+            head = [h.strip().lower() for h in table[0].strip().strip("|").split("|")]
+            for l in table[1:]:
+                cells = [x.strip() for x in l.strip().strip("|").split("|")]
+                if set("".join(cells)) <= set("-: ") or not any(cells):
+                    continue
+                t["rows"].append(dict(zip(head, cells)))
+    t["blocked"] = [b for _, b in bullets(lines, "blocked")]
+    for _, b in bullets(lines, "decisions"):
+        mm = re.match(r"^(\d{4}-\d{2}-\d{2})\s+—\s+(.*)$", b)
+        if mm:
+            parts = split_fields(re.sub(r"\s*#decision\s*$", "", mm.group(2)))
+            t["decisions"].append({"date": parse_iso(mm.group(1)), "text": parts[0],
+                                   "by": parts[1] if len(parts) > 1 else "", "why": parts[2] if len(parts) > 2 else ""})
+    return t
+
+
+def set_tracker_fields(lines, owner=None, updated=None, health=None):
+    for k, line in enumerate(lines[:6]):
+        if line.startswith("Owner:") or "Last updated:" in line:
+            t = parse_tracker(lines)
+            o = owner if owner is not None else t["owner"]
+            u = updated or (t["updated"].isoformat() if t["updated"] else "")
+            h = health if health is not None else t["health"]
+            hs = {"green": "🟢 green", "yellow": "🟡 yellow", "red": "🔴 red"}.get(h, "🟢/🟡/🔴")
+            lines[k] = f"Owner: {o} · Last updated: {u} · Health: {hs}"
+            return lines
+    return lines
+
+
+def add_row(lines, cells):
+    s = section(lines, "this week")
+    if not s:
+        lines = lines + ["", "## This week", "| Task | Owner | Status | Due | Notes |", "|------|-------|--------|-----|-------|"]
+        s = section(lines, "this week")
+    i, j = s
+    keep = [l for l in lines[i + 1:j] if not (l.strip().startswith("|") and not l.replace("|", "").strip())]
+    lines = lines[: i + 1] + keep + lines[j:]
+    i, j = section(lines, "this week")
+    last = max((k for k in range(i + 1, j) if lines[k].strip().startswith("|")), default=i)
+    return lines[: last + 1] + ["| " + " | ".join(cells) + " |"] + lines[last + 1:]
+
+
+def add_decision(lines, date, text, by="", why=""):
+    s = section(lines, "decisions")
+    if s:
+        lines = [l for k, l in enumerate(lines) if not (s[0] < k < s[1] and l.startswith("- YYYY-MM-DD"))]
+    entry = " — ".join(p for p in [date.isoformat(), text, by, why] if p)
+    return add_bullets(lines, "decisions", [f"- {entry}"], "## Decisions log")
+
+
+def tracker_summary(n, slug, t):
+    out = [f"*{slug}* — {t['health'] or 'health unset'} · updated {t['updated'] or '—'}", "This week:"]
+    out += [f"• {r.get('task', '')} — {r.get('owner', '')} — {r.get('status', '')} — {r.get('due', '')}" for r in t["rows"]]
+    out.append("Blocked: " + ("; ".join(b.split(" · ")[0] for b in t["blocked"]) if t["blocked"] else "nothing"))
+    if t["decisions"]:
+        x = t["decisions"][-1]
+        out.append(f"Latest decision: {x['date']} — {x['text']}" + (f" ({x['by']})" if x["by"] else ""))
+    return "\n".join(out)
+
+
+def clipboard(text):
+    tries = []
+    if sys.platform == "darwin":
+        tries.append((["pbcopy"], "clipboard"))
+    if os.environ.get("WAYLAND_DISPLAY"):
+        tries.append((["wl-copy"], "clipboard"))
+    if os.environ.get("DISPLAY"):
+        tries += [(["xclip", "-selection", "clipboard"], "clipboard"), (["xsel", "-b", "-i"], "clipboard")]
+    if os.environ.get("TMUX"):
+        tries.append((["tmux", "load-buffer", "-"], "tmux buffer"))
+    for cmd, where in tries:
+        if shutil.which(cmd[0]):
+            try:
+                subprocess.run(cmd, input=text.encode(), check=True, timeout=5, capture_output=True)
+                return where
+            except (subprocess.SubprocessError, OSError):
+                continue
+    return None
+
+
+def resolve_tracker(n, name):
+    stems = [p.stem for p in trackers(n)]
+    q = slugify(name)
+    if q in stems:
+        return q
+    hits = [s for s in stems if q in s]
+    return hits[0] if len(hits) == 1 else None
+
+
+def show_tracker(n, slug):
+    t = parse_tracker(read(n.root / "shared" / f"{slug}.md"))
+    upd = "—" if not t["updated"] else ("today" if t["updated"] == n.today else fmt_short(t["updated"]))
+    print(rj(c(slug, "rB") + c(" · status", "d"),
+             c("owner ", "d") + (t["owner"] or "—") + c(" · updated ", "d") + upd + c(" · ", "d") + health_dot(t["health"]), 82))
+    if t["updated"] and (n.today - t["updated"]).days > 7:
+        print(c(f"! not updated for {(n.today - t['updated']).days} days", "a"))
+    print()
+    print(c("THIS WEEK", "rB"))
+    row = lambda a, o, s, d: "  " + pad(a, 32) + pad(o, 9) + pad(s, 14) + d
+    print(row(c("TASK", "dB"), c("OWNER", "dB"), c("STATUS", "dB"), c("DUE", "dB")))
+    colors = {"in progress": "b", "waiting": "a", "blocked": "r", "done": "g"}
+    for r in t["rows"]:
+        st = r.get("status", "")
+        print(row(cut(r.get("task", ""), 30), r.get("owner", "") if r.get("owner") not in ("", "—") else c("none", "a"),
+                  c(st, colors.get(st.lower(), "d")), r.get("due", "")))
+    if not t["rows"]:
+        print(c("  nothing this week", "d"))
+    print()
+    print(c("BLOCKED / NEEDS DECISION", "rB"))
+    for b in t["blocked"]:
+        head, _, rest = re.sub(r"\s*#blocked\s*$", "", b).partition(" · ")
+        print("  " + c("!", "a") + " " + head + (c(" · " + rest, "d") if rest else ""))
+    if not t["blocked"]:
+        print(c("  nothing blocked", "d"))
+    print()
+    k = len(t["decisions"])
+    print(c("DECISIONS", "rB") + c(f" · last {min(3, k)} of {k}", "d"))
+    for x in t["decisions"][-3:][::-1]:
+        extra = " · ".join(p for p in (x["by"], x["why"]) if p)
+        print("  " + pad(c(fmt_short(x["date"]), "d"), 8) + x["text"] + (c(" · " + extra, "d") if extra else ""))
+
+
+def cmd_shared(n, args):
+    n.need_root()
+    opts, rest, i = {}, [], 0
+    while i < len(args):
+        a = args[i]
+        if a in ("--health", "--owner") and i + 1 < len(args):
+            opts[a[2:]] = args[i + 1]
+            i += 2
+            continue
+        if a == "--copy":
+            opts["copy"] = True
+        else:
+            rest.append(a)
+        i += 1
+    name = " ".join(rest).strip()
+    if not name:
+        ts = trackers(n)
+        if not ts:
+            print(c('No team trackers yet. tend s "Search revamp" starts one.', "d"))
+        for p in ts:
+            t = parse_tracker(read(p))
+            upd = fmt_short(t["updated"]) if t["updated"] else "—"
+            print("  " + pad(p.stem, 20) + pad(health_dot(t["health"]), 12) + c(f"updated {upd} · {len(t['blocked'])} blocked", "d"))
+        return
+    slug = resolve_tracker(n, name)
+    if not slug:
+        slug = slugify(name)
+        n.write(n.root / "shared" / f"{slug}.md", n.render("shared-status.md", name))
+        print("  " + c("+", "g") + f" shared/{slug}.md")
+        n.open(n.root / "shared" / f"{slug}.md")
+        n.autocommit("shared")
+        return
+    p = n.root / "shared" / f"{slug}.md"
+    if "health" in opts or "owner" in opts:
+        h = opts.get("health", "").lower()
+        h = {"g": "green", "y": "yellow", "r": "red"}.get(h, h)
+        if "health" in opts and h not in ("green", "yellow", "red"):
+            die("--health takes green, yellow or red")
+        n.write(p, set_tracker_fields(read(p), owner=opts.get("owner"), updated=n.today.isoformat(),
+                                      health=h if "health" in opts else None))
+        msg = []
+        if "health" in opts:
+            msg.append("health " + health_dot(h))
+        if "owner" in opts:
+            msg.append("owner " + opts["owner"])
+    else:
+        msg = None
+    if opts.get("copy"):
+        summary = tracker_summary(n, slug, parse_tracker(read(p)))
+        where = clipboard(summary)
+        lines_n = summary.count("\n") + 1
+        note = f"copied a {lines_n}-line summary for chat to the {where}" if where else "no clipboard here, so here is the summary:"
+        print("  " + c("✓", "g") + " " + (c(" · ", "d").join(msg) + c(" · ", "d") if msg else "") + note)
+        if not where:
+            print(summary)
+    elif msg:
+        print("  " + c("✓", "g") + " " + c(" · ", "d").join(msg))
+    else:
+        show_tracker(n, slug)
+    n.autocommit("shared")
+
+
+STOP = set("a an the of to on for in and or with by from is be decide decided decision size what which how".split())
+
+
+def sig_words(text):
+    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP}
+
+
+def cmd_decide(n, args):
+    n.need_root()
+    opts, rest, i = {}, [], 0
+    while i < len(args):
+        if args[i] in ("--by", "--why") and i + 1 < len(args):
+            opts[args[i][2:]] = args[i + 1]
+            i += 2
+        else:
+            rest.append(args[i])
+            i += 1
+    if len(rest) < 2:
+        die('tend decide <project> "decision" --by Name --why "reason"')
+    slug = resolve_tracker(n, rest[0])
+    if not slug:
+        die(f'no team tracker matches "{rest[0]}" (tend s lists them)')
+    text = " ".join(rest[1:])
+    p = n.root / "shared" / f"{slug}.md"
+    lines = add_decision(read(p), n.today, text, opts.get("by", ""), opts.get("why", ""))
+    entry = " — ".join(x for x in [n.today.isoformat(), text, opts.get("by", ""), opts.get("why", "")] if x)
+    print("  " + c("+", "g") + " decisions log " + c("·", "d") + " " + entry)
+    words = sig_words(text)
+    t = parse_tracker(lines)
+    for b in t["blocked"]:
+        head = b.split(" · ")[0]
+        if len(words & sig_words(head)) >= 2:
+            lines = [l for l in lines if l != f"- {b}"]
+            for k, l in enumerate(lines):
+                cells = [x.strip() for x in l.strip().strip("|").split("|")] if l.strip().startswith("|") else []
+                if cells and cells[0] == head:
+                    cells[1] = opts.get("by", cells[1]) or cells[1]
+                    cells[2] = "to do"
+                    lines[k] = "| " + " | ".join(cells) + " |"
+            if not bullets(lines, "blocked"):
+                lines = add_bullets(lines, "blocked", ["-"])
+            print("  " + c("✓", "g") + f' unblocked "{head}"' + (c(f" · owner set to {opts['by']}", "d") if opts.get("by") else ""))
+    n.write(p, set_tracker_fields(lines, updated=n.today.isoformat()))
+    n.autocommit("decide")
+
+
+# --------------------------------------------------------------------------- dashboard
+def til_of_the_day(n):
+    files = [p for p in til_files(n) if not p.stem.startswith(n.today.isoformat())]
+    if not files:
+        return None
+    files.sort()
+    pick = files[int(hashlib.sha1(n.today.isoformat().encode()).hexdigest(), 16) % len(files)]
+    return parse_iso(pick.stem[:10]), til_title(pick)
+
+
+def cmd_dashboard(n, args):
+    n.need_root()
+    review = DAYS.index(str(n.cfg.get("review_day", "friday")).lower())
+    until = (review - n.today.weekday()) % 7
+    due = {0: "weekly review due today", 1: "weekly review due tomorrow"}.get(until, f"weekly review in {until} days")
+    print(rj(c(fmt_day(n.today), "B") + c(f" · {n.now} · week {n.today.isocalendar()[1]}", "d"), c(due, "d")))
+    print()
+    path = n.daily(n.today)
+    if path.exists():
+        items = numbered(read(path))
+        top = [t for t in items if t.section.startswith("top")]
+        also = [t for t in items if t.section.startswith("also") and not t.done]
+        print(rj(c("TODAY", "aB") + "  " + c(n.rel(path), "d"),
+                 c("Top 3: ", "d") + c(f"{sum(t.done for t in top)} of {len(top)} done", "g") if top else c("Top 3 is empty", "d")))
+        for t in top:
+            print("  " + (c("✓", "g") + " " + c(t.title, "d") if t.done else c("○", "d") + " " + t.title))
+        if not top:
+            print(c("  tend + --top \"…\" sets one", "d"))
+        if also:
+            carried = [t for t in also if t.count]
+            prev = n.prev_daily(n.today)
+            frm = f" from {fmt_day(parse_iso(prev.stem))[:3]}" if prev else ""
+            extra = (", all carried in" + frm) if carried and len(carried) == len(also) else \
+                (f", {len(carried)} carried in{frm}" if carried else "")
+            print("    " + c(f"+ {len(also)} more in Also{extra}", "d"))
+    else:
+        print(c("TODAY", "aB") + "  " + c("no daily yet · tend d starts one", "d"))
+    rows = project_rows(n)
+    if rows:
+        print()
+        print(c("NEXT ACTIONS", "gB"))
+        w = name_width(rows)
+        for r in rows:
+            nxt = cut(r["next"], 44) if r["next"] else c("no next action set", "a")
+            if r["health"] is not None:
+                st = c("●", {"green": "g", "yellow": "a", "red": "r"}.get(r["health"], "d")) + c(f" team · {r['health'] or 'unset'}", "d")
+            elif r["stale"]:
+                st = c(f"stale · {r['last']}d", "a")
+            elif r["new"]:
+                st = c("new today", "d")
+            elif r["last"] is not None:
+                st = c("logged today" if r["last"] == 0 else f"last log {r['last']}d ago", "d")
+            else:
+                st = ""
+            print("  " + pad(r["slug"], w) + pad(nxt, 46) + st)
+    waiting = []
+    for m in open_meetings(n):
+        k = len(m["items"])
+        when = f" ({fmt_day(m['date'])[:3]})" if m["date"] and m["date"] != n.today else ""
+        waiting.append(("  " + pad(c("!", "a") + f" {m['name']}{when} has {k} action item{'s' * (k != 1)} nobody routed", 63), c("tend m --close", "d")))
+    for p in trackers(n):
+        for b in parse_tracker(read(p))["blocked"]:
+            head = b.split(" · ")[0]
+            waiting.append(("  " + pad(c("!", "a") + f" {cut(head, 40)} " + c(f"· {p.stem}", "d"), 63), c("#blocked", "d")))
+    if path.exists():
+        for t in tasks(read(path)):
+            if not t.done and "#blocked" in t.base:
+                waiting.append(("  " + pad(c("!", "a") + " " + cut(t.base.replace("#blocked", "").strip(), 50), 63), c("#blocked", "d")))
+    if waiting:
+        print()
+        print(c("WAITING ON YOU", "bB"))
+        for left, right in waiting:
+            print(left + right)
+    pick = til_of_the_day(n)
+    if pick:
+        d, title = pick
+        print()
+        print(c("FROM YOUR TILs", "vB") + c(f" · {d:%B %Y}" if d else "", "d"))
+        print("  " + title)
+
+
+# --------------------------------------------------------------------------- weekly review
+def cmd_weekly(n, args):
+    n.need_root()
+    t0 = time.time()
+    monday = n.today - dt.timedelta(days=n.today.weekday())
+    print(c("Weekly review", "B") + c(f" · week {n.today.isocalendar()[1]} · {fmt_day(monday)} – {fmt_day(n.today)} · {fmt_day(n.today)[:3]} {n.now}", "d"))
+    stats = {"scheduled": 0, "dropped": 0, "done": 0, "routed": 0, "next actions": 0, "archived": 0, "TILs": 0, "trackers": 0}
+    path, info = ensure_daily(n)
+    if info:
+        k = len(info["parked"]) + len(info["caught"])
+        print(c(f"started {n.rel(path)}, carrying {k} item{'s' * (k != 1)}", "d"))
+
+    def step(num, code, title, sub):
+        print()
+        print(c(f"{num}  {title}", code + "B") + c(f" · {sub}", "d"))
+
+    def quit_now(ans):
+        return ans == "q"
+
+    # 1. dailies
+    step(1, "a", "DAILIES", "settle what keeps moving")
+    week = [p for p in n.dailies() if monday.isoformat() <= p.stem <= n.today.isoformat()]
+    seen = {}
+    for p in week:
+        for t in tasks(read(p)):
+            seen[t.title.lower()] = seen.get(t.title.lower(), False) or t.done
+    print("   " + c(f"{len(week)} dailies this week · {sum(seen.values())} of {len(seen)} items done", "d"))
+    stuck = [t for t in tasks(read(path)) if not t.done and t.count >= 2]
+    if stuck:
+        print()
+        print("   Moved twice or more:  " + c("[x] done  [k] keep  [s] schedule  [d] drop  [q] quit", "d"))
+        for t in stuck:
+            ans = ask_choice("   " + c("○", "d") + " " + pad(cut(t.title, 42), 44) + pad(c(f"↻{t.count}", "d"), 5) + c("›", "a") + " ", "xksdq", "k")
+            if quit_now(ans):
+                return
+            resolve_item(n, path, t, ans, indent="     ")
+            stats[{"x": "done", "s": "scheduled", "d": "dropped"}.get(ans, "kept")] = stats.get({"x": "done", "s": "scheduled", "d": "dropped"}.get(ans, "kept"), 0) + 1
+    else:
+        print("   " + c("✓", "g") + " nothing has moved twice")
+
+    # 2. meetings
+    step(2, "b", "MEETINGS", "action items that never got routed")
+    mts = [parse_meeting(n, p) for p in meeting_files(n)]
+    mts = [m for m in mts if m["date"] and monday <= m["date"] <= n.today]
+    if not mts:
+        print("   " + c("no meetings this week", "d"))
+    for m in mts:
+        if m["closed"] or not m["items"]:
+            print("   " + pad(n.rel(m["path"]), 46) + c("all routed" if m["closed"] else "no action items", "g"))
+    for m in mts:
+        if not m["closed"] and m["items"]:
+            print("   " + pad(n.rel(m["path"]), 46) + c(f"{len(m['items'])} not routed", "a"))
+            print()
+            stats["routed"] += route_meeting(n, m)
+
+    # 3. projects
+    step(3, "g", "PROJECTS", "one concrete next action each")
+    rows = project_rows(n)
+    w = name_width(rows)
+    if rows:
+        print("   " + c("[enter] still right  [d] done, set the next one  [a] archive  [q] quit", "d"))
+    for r in rows:
+        label = cut(r["next"], 38) if r["next"] else c("no next action", "a") + (c(f" · last log {r['last']}d ago", "d") if r["last"] else "")
+        ans = ask("   " + pad(r["slug"], w) + pad(label, 41) + c("›", "g") + " ", "").lower()[:1]
+        if quit_now(ans):
+            return
+        d = n.root / "projects" / r["slug"]
+        if ans == "a":
+            dest = n.root / "projects" / "_archive" / r["slug"]
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(d), str(dest))
+            n.changed = True
+            stats["archived"] += 1
+            print("   " + " " * w + c("→ archived", "d"))
+        elif ans == "d" or not r["next"]:
+            nxt = ask("   " + " " * w + "next " + c("›", "g") + " ")
+            if nxt:
+                n.write(d / "brief.md", set_next(read(d / "brief.md"), nxt))
+                stats["next actions"] += 1
+
+    # 4. trackers
+    step(4, "r", "TEAM TRACKERS", "still true?")
+    tw = max([17] + [len(p.stem) + 2 for p in trackers(n)])
+    for p in trackers(n):
+        t = parse_tracker(read(p))
+        upd = "—" if not t["updated"] else ("today" if t["updated"] == n.today else fmt_day(t["updated"])[:3] if (n.today - t["updated"]).days < 7 else fmt_short(t["updated"]))
+        print("   " + pad(p.stem, tw) + pad(health_dot(t["health"]), 11) + c(f"updated {upd} · {len(t['blocked'])} blocked · {len(t['rows'])} tasks", "d"))
+        ans = ask("   still right? " + c("[y] yes  [g/a/r] set health green/amber/red  [n] skip", "d") + " " + c("›", "r") + " ", "n").lower()[:1]
+        if quit_now(ans):
+            return
+        if ans in ("y", "g", "a", "r"):
+            h = {"g": "green", "a": "yellow", "r": "red"}.get(ans)
+            n.write(p, set_tracker_fields(read(p), updated=n.today.isoformat(), health=h))
+            where = clipboard(tracker_summary(n, p.stem, parse_tracker(read(p))))
+            stats["trackers"] += 1
+            print("   " + c("✓", "g") + " marked updated today" + (c(" · ", "d") + f"summary copied to the {where}" if where else ""))
+    if not trackers(n):
+        print("   " + c("no team trackers", "d"))
+
+    # 5. TILs
+    step(5, "v", "TILs", "anything surprising this week?")
+    stats["TILs"] = harvest(n, indent="   ")
+
+    mins = max(1, round((time.time() - t0) / 60))
+    print()
+    words = {"scheduled": ("scheduled", "scheduled"), "dropped": ("dropped", "dropped"), "done": ("done", "done"),
+             "routed": ("item routed", "items routed"), "next actions": ("next action set", "next actions set"),
+             "archived": ("project archived", "projects archived"), "TILs": ("TIL", "TILs"),
+             "trackers": ("tracker updated", "trackers updated")}
+    summary = ", ".join(f"{v} {words[k][v != 1]}" for k, v in stats.items() if v and k in words)
+    print(c("✓ Review done", "gB") + c(f" in {mins} minute{'s' * (mins != 1)}", "d"))
+    add_log_line(n, path, "weekly review" + (f": {summary}" if summary else ""))
+    print(f"   Logged in {n.rel(path)}: " + c(f"{n.now} — weekly review" + (f": {summary}" if summary else ""), "d"))
+    review = DAYS.index(str(n.cfg.get("review_day", "friday")).lower())
+    nxt = n.today + dt.timedelta(days=(review - n.today.weekday() - 1) % 7 + 1)
+    print("   Next review: " + c(fmt_day(nxt), "B") + ".")
+    n.autocommit("weekly review")
+
+
+# --------------------------------------------------------------------------- find
+KINDS = [("shared", "r"), ("meetings", "b"), ("projects", "g"), ("daily", "a"), ("til", "v")]
+LABEL = {"shared": "shared", "meetings": "meeting", "projects": "project", "daily": "daily", "til": "til"}
+
+
+def cmd_find(n, args):
+    n.need_root()
+    only, since, inter, decisions, rest, i = None, None, False, False, [], 0
+    while i < len(args):
+        a = args[i]
+        if a == "--since" and i + 1 < len(args):
+            since = n.today - dt.timedelta(days=parse_span(args[i + 1]))
+            i += 2
+            continue
+        if a == "--til":
+            only = "til"
+        elif a == "--decisions":
+            decisions = True
+        elif a == "-i":
+            inter = True
+        else:
+            rest.append(a)
+        i += 1
+    q = " ".join(rest).strip().lower()
+    if decisions:
+        rows = []
+        for p in trackers(n):
+            for x in parse_tracker(read(p))["decisions"]:
+                if (not since or x["date"] >= since) and (not q or q in x["text"].lower()):
+                    rows.append((x, p.stem))
+        rows.sort(key=lambda r: r[0]["date"], reverse=True)
+        for x, slug in rows:
+            who = " · ".join(p for p in (x["by"], slug) if p)
+            print("  " + pad(c(fmt_short(x["date"]), "d"), 8) + pad(cut(x["text"], 30), 32) + c(who, "d"))
+        if not rows:
+            print(c("  no decisions match", "d"))
+        return
+    if not q and not inter:
+        die('what should I look for? tend f "#blocked"')
+    hits = []
+    for kind, col in KINDS:
+        if only and kind != only:
+            continue
+        files = sorted((n.root / kind).rglob("*.md"), reverse=True)
+        for f in files:
+            d = parse_iso(f.stem[:10]) if re.match(r"\d{4}-\d{2}-\d{2}", f.stem) else None
+            if since and d and d < since:
+                continue
+            for k, line in enumerate(read(f), 1):
+                if not q or q in line.lower():
+                    text = re.sub(r"^(- \[[ xX]\] |- |#+ )", "", line.strip())
+                    if text.startswith("|"):
+                        text = " · ".join(x.strip() for x in text.strip("|").split("|") if x.strip())
+                    if text and not text.startswith("<!--"):
+                        hits.append((kind, col, f, k, text))
+    if inter:
+        return pick_hit(n, hits, q)
+    for kind, col, f, k, text in hits:
+        loc = f"{Path(f).relative_to(n.root / kind)}:{k}"
+        print("  " + pad(c(LABEL[kind], col), 9) + pad(cut(loc, 32), 34) + cut(text, 46))
+    if not hits:
+        print(c(f'  nothing matches "{q}"', "d"))
+
+
+def pick_hit(n, hits, q):
+    me = [sys.executable, str(Path(__file__).resolve())]
+    if shutil.which("fzf") and sys.stdin.isatty():
+        rows = []
+        for kind, col, f, k, text in hits:
+            rows.append(f"{c(LABEL[kind][:4], col)}\t{n.rel(f)}:{k}\t{text}")
+        preview = " ".join(me) + " _preview {2} " + json.dumps(q)
+        proc = subprocess.run(["fzf", "--ansi", "--delimiter", "\t", "--with-nth", "1,3", "--query", q,
+                               "--layout", "reverse", "--height", "70%", "--info", "inline",
+                               "--preview", preview, "--preview-window", "right,48%,border-left",
+                               "--header", "enter opens · esc quits"],
+                              input="\n".join(rows), stdout=subprocess.PIPE, text=True,
+                              env={**os.environ, "TEND_COLOR": "always"})
+        if proc.returncode != 0 or not proc.stdout.strip():
+            return
+        loc = proc.stdout.strip().split("\t")[1]
+    else:
+        for i, (kind, col, f, k, text) in enumerate(hits[:20], 1):
+            print(f"  {c(str(i), 'b')} " + pad(c(LABEL[kind], col), 9) + pad(cut(f'{n.rel(f)}:{k}', 40), 42) + cut(text, 30))
+        ans = ask("  open which? " + c("›", "b") + " ")
+        if not ans.isdigit() or not 1 <= int(ans) <= min(20, len(hits)):
+            return
+        kind, col, f, k, text = hits[int(ans) - 1]
+        loc = f"{n.rel(f)}:{k}"
+    path, _, line = loc.rpartition(":")
+    print(c(loc, "b"))
+    n.open(n.root / path, int(line), quiet=True)
+
+
+def cmd_preview(n, args):  # used by fzf's preview pane
+    if not args:
+        return
+    path, _, line = args[0].rpartition(":")
+    q = json.loads(args[1]) if len(args) > 1 else ""
+    p = n.root / path
+    if not p.exists():
+        return
+    lines = read(p)
+    k = int(line) if line.isdigit() else 1
+    print(c(path, "d"))
+    print()
+    for i in range(max(1, k - 4), min(len(lines), k + 14) + 1):
+        text = lines[i - 1]
+        if q:
+            text = re.sub(re.escape(q), lambda m: c(m.group(0), "aB"), text, flags=re.I)
+        print(c("▌", "a") + text if i == k else " " + text)
+
+
+# --------------------------------------------------------------------------- setup
+def tilde(p):
+    s = str(p)
+    home = str(Path.home())
+    return "~" + s[len(home):] if s.startswith(home) else s
+
+
+def cmd_init(n, args):
+    d = Path(os.path.expanduser(args[0])) if args else n.root
+    existed = [f for f in FOLDERS if (d / f).is_dir()]
+    for f in FOLDERS:
+        (d / f).mkdir(parents=True, exist_ok=True)
+    kept, wrote = [], []
+    for name, text in TEMPLATES.items():
+        p = d / "templates" / name
+        (kept if p.exists() else wrote).append(name)
+        if not p.exists():
+            p.write_text(text, encoding="utf-8")
+    if existed:
+        print("  " + c(f"found {tilde(d)}:", "d") + " " + " ".join(f + "/" for f in existed))
+    else:
+        print("  " + c("+", "g") + f" {tilde(d)} " + c("with " + " ".join(f + "/" for f in FOLDERS), "d"))
+    parts = []
+    if kept:
+        parts.append(c("✓", "g") + f" kept your {len(kept)} template{'s' * (len(kept) != 1)}")
+    if wrote:
+        parts.append(c("✓", "g") + f" wrote {len(wrote)} template{'s' * (len(wrote) != 1)}")
+    cfg = n.cfg_path
+    if not cfg.exists():
+        cfg.parent.mkdir(parents=True, exist_ok=True)
+        editor = os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi"
+        cfg.write_text(f"""# tend config · run `tend help` for commands
+dir          = "{tilde(d)}"
+editor       = "{editor}"
+review_day   = "friday"
+carry_limit  = 3        # ↻ count that forces a decision
+stale_after  = "21d"    # no log entry this long = stale
+autocommit   = false    # git commit after every change
+me           = ["me"]   # owner names that mean you in meeting action items
+""", encoding="utf-8")
+        parts.append(c("✓", "g") + " wrote " + c(tilde(cfg), "b"))
+    else:
+        text = cfg.read_text(encoding="utf-8")
+        if Path(os.path.expanduser(str(parse_toml(text).get("dir", "")))) != d:
+            cfg.write_text(re.sub(r'(?m)^dir\s*=.*$', f'dir          = "{tilde(d)}"', text), encoding="utf-8")
+            parts.append(c("✓", "g") + " pointed " + c(tilde(cfg), "b") + f" at {tilde(d)}")
+        else:
+            parts.append(c("✓", "g") + " config already points here")
+    print("  " + "    ".join(parts))
+
+
+SHORTCUTS = "d t m p l s w f"
+
+
+def cmd_shell(n, args):
+    sh = (args[0] if args else Path(os.environ.get("SHELL", "bash")).name)
+    if sh not in ("bash", "zsh"):
+        die("tend shell takes bash or zsh")
+    print(f"""# tend shortcuts for {sh}: eval "$(tend shell {sh})"
+# Each one-letter name becomes `tend <letter>` unless your shell already uses it.
+TEND_SHORTCUTS=""; TEND_SKIPPED=""
+for __tend_n in {SHORTCUTS}; do
+  if type "$__tend_n" >/dev/null 2>&1; then
+    TEND_SKIPPED="$TEND_SKIPPED $__tend_n"
+  else
+    eval "$__tend_n() {{ tend $__tend_n \\"\\$@\\"; }}"
+    TEND_SHORTCUTS="$TEND_SHORTCUTS $__tend_n"
+  fi
+done
+unset __tend_n
+export TEND_SHORTCUTS="${{TEND_SHORTCUTS# }}" TEND_SKIPPED="${{TEND_SKIPPED# }}"
+""")
+
+
+def cmd_doctor(n, args):
+    ok = lambda b: c("✓", "g") if b else c("✗", "r")
+    checks = []
+    checks.append((n.root.exists() and all((n.root / f).is_dir() for f in FOLDERS[:5]), f"notes at {tilde(n.root)}"))
+    bad = []
+    for name, heads in REQUIRED.items():
+        p = n.root / "templates" / name
+        text = p.read_text(encoding="utf-8") if p.exists() else TEMPLATES[name]
+        if not all(h in text for h in heads):
+            bad.append(name)
+    checks.append((not bad, "templates valid" if not bad else "template missing a heading: " + ", ".join(bad)))
+    checks.append(((n.root / ".git").exists(), "git repo"))
+    checks.append((bool(shutil.which("fzf")), "fzf found"))
+    ed = n.editor()
+    checks.append((bool(ed and shutil.which(ed.split()[0])), f"editor {ed or 'unset'}"))
+    sc = os.environ.get("TEND_SHORTCUTS")
+    checks.append((sc is not None, "shortcuts loaded" if sc is not None else "shortcuts off"))
+    print("  " + "   ".join(f"{ok(b)} {label}" for b, label in checks[:4]))
+    print("  " + "   ".join(f"{ok(b)} {label}" for b, label in checks[4:]))
+    if sc is not None:
+        print("  " + c("shortcuts:", "d") + " " + (sc or "none") +
+              (c("   kept yours: ", "d") + os.environ.get("TEND_SKIPPED") if os.environ.get("TEND_SKIPPED") else ""))
+    if not (n.root / ".git").exists():
+        print("  " + c(f"git init {tilde(n.root)} gives you history; set autocommit = true to commit every change", "d"))
+
+
+HELP = """tend: notes that sort themselves by how long they live
+
+  tend                     today at a glance
+  tend d                   today's daily, carrying yesterday forward
+  tend + "…" [--top]       add a task to today's daily
+  tend . "…" [-p proj]     log a timestamped line (learned:/stuck:/next: files it in a project log)
+  tend ls · tend x 2 8     list today's items · check items off (-u unchecks)
+  tend t "…"               new TIL, title checked · tend t lists · tend t --harvest
+  tend m "…" [-p proj]     new meeting note · tend m --close routes its action items
+  tend p [name]            list projects · open or start one (--new, --log, --archive)
+  tend l <proj>            today's log entry (--did --learned --stuck --next)
+  tend promote N           turn daily item N into a project
+  tend s [name]            team tracker (--health green|yellow|red, --owner X, --copy)
+  tend decide <proj> "…"   add to the decisions log (--by Name --why "…")
+  tend w                   guided weekly review
+  tend f "…"               search (--til, --decisions, --since 30d, -i picker)
+  tend init [dir]          set up a notes folder and ~/.config/tend/config.toml
+  tend shell zsh|bash      one-letter shortcuts: eval "$(tend shell zsh)"
+  tend doctor              check the setup
+
+Every command has a one-letter form shown above. Notes live in plain markdown."""
+
+COMMANDS = {
+    "": cmd_dashboard, "today": cmd_dashboard, "d": cmd_daily, "daily": cmd_daily,
+    "+": cmd_add, "a": cmd_add, "add": cmd_add, ".": cmd_note, "note": cmd_note,
+    "ls": cmd_ls, "x": cmd_check, "done": cmd_check, "t": cmd_til, "til": cmd_til,
+    "m": cmd_meeting, "meeting": cmd_meeting, "p": cmd_project, "project": cmd_project,
+    "l": cmd_log, "log": cmd_log, "promote": cmd_promote, "s": cmd_shared, "shared": cmd_shared,
+    "decide": cmd_decide, "w": cmd_weekly, "week": cmd_weekly, "review": cmd_weekly,
+    "f": cmd_find, "find": cmd_find, "init": cmd_init, "shell": cmd_shell, "doctor": cmd_doctor,
+    "_preview": cmd_preview,
+}
+
+
+def main(argv):
+    cmd = argv[0] if argv else ""
+    if cmd in ("help", "-h", "--help"):
+        print(HELP)
+        return 0
+    if cmd in ("--version", "version"):
+        print(f"tend {VERSION}")
+        return 0
+    fn = COMMANDS.get(cmd)
+    if fn is None:
+        print(HELP, file=sys.stderr)
+        die(f"unknown command: {cmd}", 2)
+    fn(Notes(), argv[1:])
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except KeyboardInterrupt:
+        print()
+        sys.exit(130)
+    except BrokenPipeError:
+        sys.exit(0)
