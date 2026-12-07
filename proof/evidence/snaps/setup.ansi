@@ -1,0 +1,35 @@
+[38;5;245m00:38:46 demo$[39m install -m 755 "$REPO/tend" "$DEMO/bin/tend" && tend --version
+tend 0.1.0
+[38;5;245m00:38:48 demo$[39m python3 "$REPO/demo/seed.py" notes
+seeded notes with 18 files
+[38;5;245m00:38:51 demo$[39m git -C notes init -q && git -C notes add -A && git -C notes commit -qm 'seed: the week so far' && echo
+committed
+committed
+[38;5;245m00:38:56 demo$[39m tend init notes
+  [38;5;245mfound /tmp/claude-1000/s/294689812680/scratchpad/demo/notes:[39m daily/ til/ meetings/ projects/ shared/
+  [38;5;114m✓[39m wrote 6 templates    [38;5;114m✓[39m wrote [38;5;111m/tmp/claude-1000/s/294689812680/scratchpad/demo/config.toml[39m
+[38;5;245m00:38:58 demo$[39m sed -i 's/^autocommit .*/autocommit   = true/' config.toml && grep autocommit config.toml
+autocommit   = true
+[38;5;245m00:39:02 demo$[39m eval "$(tend shell bash)" && echo "shortcuts: $TEND_SHORTCUTS · kept yours: $TEND_SKIPPED"
+shortcuts: d t m p l s f · kept yours: w
+[38;5;245m00:39:06 demo$[39m cd notes && tend doctor
+  [38;5;114m✓[39m notes at /tmp/claude-1000/s/294689812680/scratchpad/demo/notes   [38;5;114m✓[39m templates valid   [38;5;114m✓[39m git repo   [38;5;114m✓[39m fzf found
+  [38;5;114m✓[39m editor vim   [38;5;114m✓[39m shortcuts loaded
+  [38;5;245mshortcuts:[39m d t m p l s f[38;5;245m   kept yours: [39mw
+[38;5;245m00:39:08 notes$[39m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

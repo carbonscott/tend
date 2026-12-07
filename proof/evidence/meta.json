@@ -1,0 +1,76 @@
+{
+ "host": "indigo-galaxy",
+ "user": "exedev",
+ "commit": "6c5d905",
+ "start": "2026-12-07 00:38:45 UTC",
+ "end": "2026-12-07 00:41:03 UTC",
+ "cols": 118,
+ "rows": 36,
+ "duration": 138.0,
+ "snaps": [
+  {
+   "name": "setup",
+   "claim": "tend installs as one file, adopts a notes folder, adds shortcuts and checks itself",
+   "t": 1796603950.4789944,
+   "clock": "00:39:10 UTC",
+   "story": "",
+   "offset": 25.5
+  },
+  {
+   "name": "meeting-new",
+   "claim": "tend m links the project and copies attendees from the last Design sync",
+   "t": 1796603962.8711495,
+   "clock": "00:39:22 UTC",
+   "story": "2026-12-09 14:00",
+   "offset": 37.9
+  },
+  {
+   "name": "daily",
+   "claim": "tend d carries every unfinished item forward, counts moves and makes you decide at ↻3",
+   "t": 1796603970.545945,
+   "clock": "00:39:30 UTC",
+   "story": "2026-12-10 09:02",
+   "offset": 45.5
+  },
+  {
+   "name": "dashboard",
+   "claim": "tend on its own fits the day, next actions and what's waiting on one screen",
+   "t": 1796603983.4744768,
+   "clock": "00:39:43 UTC",
+   "story": "2026-12-10 11:40",
+   "offset": 58.5
+  },
+  {
+   "name": "route",
+   "claim": "tend m --close sends each action item where it will get done",
+   "t": 1796603989.1780107,
+   "clock": "00:39:49 UTC",
+   "story": "2026-12-10 11:45",
+   "offset": 64.2
+  },
+  {
+   "name": "capture",
+   "claim": "tend +, tend . and tend x change today's daily without opening a file",
+   "t": 1796604003.1701994,
+   "clock": "00:40:03 UTC",
+   "story": "2026-12-10 14:32",
+   "offset": 78.2
+  },
+  {
+   "name": "til",
+   "claim": "tend t turns a topic into a claim and harvests Learned lines from project logs",
+   "t": 1796604015.6177382,
+   "clock": "00:40:15 UTC",
+   "story": "2026-12-10 15:10",
+   "offset": 90.6
+  },
+  {
+   "name": "projects",
+   "claim": "tend p and tend l keep one concrete next action per project",
+   "t": 1796604033.708892,
+   "clock": "00:40:33 UTC",
+   "story": "2026-12-10 16:00",
+   "offset": 108.7
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+[
+ {
+  "t": 1796603926.0059984,
+  "label": "Setup: install, adopt a notes folder, shortcuts, doctor",
+  "offset": 1.0
+ },
+ {
+  "t": 1796603950.4790218,
+  "label": "Wed 14:00 · tend m starts the Design sync note",
+  "offset": 25.5
+ },
+ {
+  "t": 1796603962.871172,
+  "label": "Thu 09:02 · d carries Wednesday forward and forces a decision at ↻3",
+  "offset": 37.9
+ },
+ {
+  "t": 1796603970.545981,
+  "label": "Thu 11:40 · Top 3, then the dashboard",
+  "offset": 45.5
+ },
+ {
+  "t": 1796603983.4744952,
+  "label": "Thu 11:45 · m --close routes the meeting's action items",
+  "offset": 58.5
+ },
+ {
+  "t": 1796603989.1780255,
+  "label": "Thu 14:32 · capture without opening an editor",
+  "offset": 64.2
+ },
+ {
+  "t": 1796604003.1702127,
+  "label": "Thu 15:10 · TILs: the title nudge and the harvest",
+  "offset": 78.2
+ },
+ {
+  "t": 1796604015.6177516,
+  "label": "Thu 16:00 · projects: list, log with prompts, archive",
+  "offset": 90.6
+ },
+ {
+  "t": 1796604033.7089236,
+  "label": "Thu 16:20 · the team tracker, a decision, a copied summary",
+  "offset": 108.7
+ }
+]

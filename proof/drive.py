@@ -114,11 +114,11 @@ def setup():
     OUT.mkdir(parents=True, exist_ok=True)
     rc = DEMO / "bashrc"
     rc.write_text(f"""export LANG=C.UTF-8 LC_ALL=C.UTF-8 HISTFILE=/dev/null
-export DEMO="{DEMO}" REPO="{REPO}"
+export DEMO="{DEMO}" REPO="{REPO}" HOME="{DEMO}"
 export PATH="$DEMO/bin:$PATH" TEND_CONFIG="$DEMO/config.toml" TEND_NO_EDIT=1
 export GIT_AUTHOR_NAME="tend demo" GIT_AUTHOR_EMAIL="demo@example.invalid"
 export GIT_COMMITTER_NAME="tend demo" GIT_COMMITTER_EMAIL="demo@example.invalid"
-export EDITOR=nvim
+export EDITOR=nvim VISUAL=nvim
 PS1='\\[\\e[38;5;245m\\]\\D{{%H:%M:%S}} \\W\\$\\[\\e[0m\\] '
 at() {{ export TEND_TODAY="$1" TEND_NOW="$2"; echo "story clock → $(date -d "$1" '+%a %b %-d') $2"; }}
 cd "$DEMO"
@@ -152,7 +152,7 @@ def demo():
     clear()
     run('install -m 755 "$REPO/tend" "$DEMO/bin/tend" && tend --version')
     run('python3 "$REPO/demo/seed.py" notes')
-    run("git -C notes init -q && git -C notes add -A && git -C notes commit -qm 'seed: the week so far' && echo committed")
+    run("(cd notes && git init -q && git add -A && git commit -qm 'seed: the week so far') && echo committed")
     run("tend init notes")
     run("sed -i 's/^autocommit .*/autocommit   = true/' config.toml && grep autocommit config.toml")
     run('eval "$(tend shell bash)" && echo "shortcuts: $TEND_SHORTCUTS · kept yours: $TEND_SKIPPED"')
@@ -163,7 +163,7 @@ def demo():
     clear()
     story("2026-12-09", "14:00", "Wed")
     run('m "Design sync" -p search')
-    run("python3 \"$REPO/demo/fill_design_sync.py\" meetings/2026-12-09-design-sync.md  # stands in for typing in nvim")
+    run('python3 "$REPO/demo/fill_design_sync.py" meetings/2026-12-09-design-sync.md  # stands in for typing')
     run("sed -n '1,22p' meetings/2026-12-09-design-sync.md", pause=1.5)
     snap("meeting-new", "tend m links the project and copies attendees from the last Design sync")
 
@@ -223,7 +223,7 @@ def demo():
     story("2026-12-10", "16:20", "Thu")
     run("s search", pause=1.2)
     run('tend decide search "Staging DB: 50 GB" --by Lee --why "fits budget"', pause=0.8)
-    run("s search --health green --copy && tmux show-buffer", pause=1.5)
+    run("s search --health green --copy && tmux show-buffer && echo", pause=1.5)
     snap("shared", "tend s shows the tracker; tend decide logs a decision and unblocks what it settles")
 
     chapter("Fri 16:30 · tend w, the guided weekly review")
