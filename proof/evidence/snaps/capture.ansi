@@ -1,12 +1,12 @@
-[38;5;245m00:42:35 notes$[39m at 2026-12-10 14:32
+[38;5;245m00:46:12 notes$[39m at 2026-12-10 14:32
 story clock → Thu Dec 10 14:32
-[38;5;245m00:42:36 notes$[39m tend + "Ask Lee for staging DB quota"
+[38;5;245m00:46:13 notes$[39m tend + "Ask Lee for staging DB quota"
   [38;5;114m+[39m Also #8 [38;5;245m· daily/2026-12-10.md[39m
-[38;5;245m00:42:38 notes$[39m tend . "Root cause: tests share one cart id across workers"
+[38;5;245m00:46:15 notes$[39m tend . "Root cause: tests share one cart id across workers"
   [38;5;215m14:32[39m — logged in [38;5;245mdaily/2026-12-10.md[39m
-[38;5;245m00:42:41 notes$[39m tend . -p search "learned: v2 wins on long-tail queries"
+[38;5;245m00:46:18 notes$[39m tend . -p search "learned: v2 wins on long-tail queries"
   [38;5;114m→[39m Learned [38;5;245m· projects/search-revamp/log.md · 2026-12-10[39m
-[38;5;245m00:42:43 notes$[39m tend ls
+[38;5;245m00:46:21 notes$[39m tend ls
 [1m[38;5;215mTOP 3[0m
   1 [38;5;114m✓[39m [38;5;245mShip search filters to staging[39m
   2 [38;5;245m○[39m Fix flaky checkout test
@@ -17,9 +17,9 @@ story clock → Thu Dec 10 14:32
   6 [38;5;245m○[39m Reply to Marco about the offsite                              [38;5;245m↻1[39m
   7 [38;5;245m○[39m Write ranking-weights proposal                                [38;5;111mfrom Design sync, due Fri[39m
   8 [38;5;245m○[39m Ask Lee for staging DB quota
-[38;5;245m00:42:45 notes$[39m tend x 2 8
+[38;5;245m00:46:22 notes$[39m tend x 2 8
   [38;5;114m✓[39m Fix flaky checkout test   [38;5;114m✓[39m Ask Lee for staging DB quota   [38;5;245mTop 3: 2 of 3[39m
-[38;5;245m00:42:47 notes$[39m
+[38;5;245m00:46:24 notes$[39m
 
 
 

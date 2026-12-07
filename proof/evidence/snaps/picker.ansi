@@ -1,8 +1,8 @@
-[38;5;245m00:43:49 notes$[39m at 2026-12-11 16:45
+[38;5;245m00:47:26 notes$[39m at 2026-12-11 16:45
 story clock → Fri Dec 11 16:45
-[38;5;245m00:43:50 notes$[39m f "#blocked"
+[38;5;245m00:47:27 notes$[39m f "#blocked"
   [38;5;215mdaily[39m    2026-12-08.md:9                   Waiting on VPN access from IT #blocked
-[38;5;245m00:43:51 notes$[39m f --decisions --since 30d
+[38;5;245m00:47:28 notes$[39m f --decisions --since 30d
   [38;5;245mDec 10[39m  Ship filters behind a flag      [38;5;245mAna · search-revamp[39m
   [38;5;245mDec 10[39m  Keep BM25, tune field boosts    [38;5;245mAna, Marco · search-revamp[39m
   [38;5;245mDec 10[39m  Staging DB: 50 GB               [38;5;245mLee · search-revamp[39m
@@ -11,25 +11,25 @@ story clock → Fri Dec 11 16:45
   [38;5;245mNov 19[39m  Weekly status in this file      [38;5;245mteam · search-revamp[39m
   [38;5;245mNov 16[39m  Eval set of 50 real queries     [38;5;245mAna · search-revamp[39m
   [38;5;245mNov 12[39m  Scope is filters plus ranking   [38;5;245mteam · search-revamp[39m
-[38;5;245m00:43:53 notes$[39m f -i ranking
-[1m[38;5;110m>[0m[38;5;110m [1m[39mranking[0m [1m[38;5;110m < [0m[38;5;144m17/17[38;5;59m ──────────────────────────────────────────[39m [38;5;59m│ [39mTraceback (most recent call last):                   [38;5;59m
-[39m  [38;5;109menter opens · esc quits[39m                                     [38;5;59m│ [39m  File "/tmp/claude-1000/s/294689812680/scratchpad/de[38;5;59m
-[38;5;236m▌[39m [38;5;114mproj[39m    M2 — [38;5;108mranking[39m v2 in production                       [38;5;59m│ [39m    sys.exit(main(sys.argv[1:]))                     [38;5;59m
-[1m[38;5;161m[48;5;236m▌[0m[48;5;236m [1m[38;5;111mmeet[38;5;254m    me — Draft [38;5;151mranking[38;5;254m eval set — Dec 2[0m                 [38;5;59m│ [39m             ^^^^^^^^^^^^^^^^^^                      [38;5;59m
-[38;5;236m▌[39m [38;5;215mdail[39m    Run [38;5;108mranking[39m v1 vs v2 on the eval set                [38;5;59m│ [39m  File "/tmp/claude-1000/s/294689812680/scratchpad/de[38;5;59m
-[38;5;236m▌[39m [38;5;114mproj[39m    Get Ana's sign-off on [38;5;108mranking[39m weights               [38;5;59m│ [39m    fn(Notes(), argv[1:])                            [38;5;59m
-[38;5;236m▌[39m [38;5;111mmeet[39m    Ana — Sign off on [38;5;108mranking[39m weights — Mon             [38;5;59m│ [39m  File "/tmp/claude-1000/s/294689812680/scratchpad/de[38;5;59m
-[38;5;236m▌[39m [38;5;111mmeet[39m    me — Write [38;5;108mranking[39m-weights proposal — Fri           [38;5;59m│ [39m    q = json.loads(args[1]) if len(args) > 1 else "" [38;5;59m
-[38;5;236m▌[39m [38;5;114mproj[39m    Next: get Ana's sign-off on [38;5;108mranking[39m weights         [38;5;59m│ [39m        ^^^^^^^^^^^^^^^^^^^                          [38;5;59m
-[38;5;236m▌[39m [38;5;114mproj[39m    Next: get Ana's sign-off on [38;5;108mranking[39m weights         [38;5;59m│ [39m  File "/usr/lib/python3.12/json/__init__.py", line 3[38;5;59m
-[38;5;236m▌[39m [38;5;210mshar[39m    [38;5;108mRanking[39m-weights proposal · you · in progress · Fri  [38;5;59m│ [39m    return _default_decoder.decode(s)                [38;5;59m
-[38;5;236m▌[39m [38;5;111mmeet[39m    Goal of this meeting: ship filters, settle [38;5;108mranking[39m  [38;5;59m│ [39m           ^^^^^^^^^^^^^^^^^^^^^^^^^^                [38;5;59m
-[38;5;236m▌[39m [38;5;215mdail[39m    Write [38;5;108mranking[39m-weights proposal (from Design sync,·· [38;5;59m│ [39m  File "/usr/lib/python3.12/json/decoder.py", line 33[38;5;59m
-[38;5;236m▌[39m [38;5;215m·[39m·10:15 — sprint goals agreed: filters, [38;5;108mranking[39m v2, stagi·· [38;5;59m│ [39m    obj, end = self.raw_decode(s, idx=_w(s, 0).end())[38;5;59m
-[38;5;236m▌[39m [38;5;215mdail[39m    Write [38;5;108mranking[39m-weights proposal (from Design sync,·· [38;5;59m│ [39m               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[38;5;59m
-[38;5;236m▌[39m [38;5;210mshar[39m    Sign off on [38;5;108mranking[39m weights · Ana · to do · Mon ··· [38;5;59m│ [39m  File "/usr/lib/python3.12/json/decoder.py", line 35[38;5;59m
-[38;5;236m▌[39m [38;5;111mmeet[39m    filters are ready for staging; [38;5;108mranking[39m weights st·· [38;5;59m│ [39m    raise JSONDecodeError("Expecting value", s, err.v[38;5;59m
-[38;5;236m▌[39m [38;5;210m·[39m·2026-11-12 — Scope is filters plus [38;5;108mranking[39m — team — ··    [38;5;59m│ [39mjson.decoder.JSONDecodeError: Expecting value: line 1[38;5;59m
+[38;5;245m00:47:30 notes$[39m f -i ranking
+[1m[38;5;110m>[0m[38;5;110m [1m[39mranking[0m [1m[38;5;110m < [0m[38;5;144m17/17[38;5;59m ──────────────────────────────────────────[39m [38;5;59m│ [38;5;245mmeetings/2026-11-25-design-sync.md[39m                   [38;5;59m
+[39m  [38;5;109menter opens · esc quits[39m                                     [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;114mprj[39m [38;5;245msearch-revamp  [39m     M2 — [38;5;108mranking[39m v2 in production       [38;5;59m│ [39m - Filters live in a side panel — Ana — keeps results[38;5;59m
+[1m[38;5;161m[48;5;236m▌[0m[48;5;236m [1m[38;5;111mmtg[38;5;254m [38;5;245mNov 25         [38;5;254m     me — Draft [38;5;151mranking[38;5;254m eval set — Dec 2[0m [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;215mday[39m [38;5;245mDec 8          [39m     Run [38;5;108mranking[39m v1 vs v2 on the eval ·· [38;5;59m│ [39m ## Action items                                     [38;5;59m
+[38;5;236m▌[39m [38;5;114m·[39m·[38;5;245msearch-revamp  [39m       Get Ana's sign-off on [38;5;108mranking[39m weigh s[38;5;59m [39m - [ ] Marco — Filter panel sketch — Dec 1           [38;5;59m
+[38;5;236m▌[39m [38;5;111m·[39m·[38;5;245mDec 9          [39m       Ana — Sign off on [38;5;108mranking[39m weights — ·[38;5;59m [38;5;215m▌[39m- [ ] me — Draft [1m[38;5;215mranking[0m eval set — Dec 2           [38;5;59m
+[38;5;236m▌[39m [38;5;111mmtg[39m [38;5;245mDec 9          [39m     me — Write [38;5;108mranking[39m-weights propos·· [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;245m··-revamp  [39m     Next: get Ana's sign-off on [38;5;108mranking[39m weights [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;245m··-revamp  [39m     Next: get Ana's sign-off on [38;5;108mranking[39m weights [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;210mshr[39m [38;5;245msearch-revamp  [39m     [38;5;108mRanking[39m-weights proposal · you · ·· [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;245m·[39m·Goal of this meeting: ship filters, settle [38;5;108mranking[39m        [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;215mday[39m [38;5;245mDec 10         [39m     Write [38;5;108mranking[39m-weights proposal (f·· [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;245m·[39m·10:15 — sprint goals agreed: filters, [38;5;108mranking[39m v2, stagi·· [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;215mday[39m [38;5;245mDec 11         [39m     Write [38;5;108mranking[39m-weights proposal (f·· [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;210mshr[39m [38;5;245msearch-revamp  [39m     Sign off on [38;5;108mranking[39m weights · Ana·· [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;245m·[39m·filters are ready for staging; [38;5;108mranking[39m weights s··        [38;5;59m│ [39m                                                     [38;5;59m
+[38;5;236m▌[39m [38;5;245m·[39m·2026-11-12 — Scope is filters plus [38;5;108mranking[39m — team — ··    [38;5;59m│ [39m                                                     [38;5;59m
 [38;5;236m▌[39m ··oks like:** filters in production and [38;5;108mranking[39m v2 beatin·· [38;5;59m│ [39m                                                     [38;5;59m
 [39m                                                              [38;5;59m│ [39m                                                     [38;5;59m
 [39m                                                              [38;5;59m│ [39m                                                     [38;5;59m

@@ -1,0 +1,28 @@
+Thu Top 3: done items	2	2	PASS
+Thu Top 3: open item	- [ ] Draft garden-planner M2 plan	- [ ] Draft garden-planner M2 plan	PASS
+Thu: routed meeting item in Also	1	1	PASS
+Thu: captured item checked off	1	1	PASS
+Thu Log: 14:32 line	1	1	PASS
+Thu Log: promotion recorded	1	1	PASS
+Thu: the ↻3 item left the daily	0	0	PASS
+Promoted project brief: next action	- Delete the flags nobody reads	- Delete the flags nobody reads	PASS
+garden-planner: Thu log entry fields	3	3	PASS
+garden-planner brief: next action	- Order 6 tomato starts before the 15th	- Order 6 tomato starts before the 15th	PASS
+search-revamp log: Learned line from tend .	1	1	PASS
+home-network archived	yes	yes	PASS
+Tracker: task rows	4	4	PASS
+Tracker: decisions logged	8	8	PASS
+Tracker: decision by Lee	1	1	PASS
+Tracker: nothing left #blocked	0	0	PASS
+Tracker: header after review	Health: 🟢 green	Health: 🟢 green	PASS
+Tracker: last updated	2026-12-11	2026-12-11	PASS
+Meetings closed	2	2	PASS
+TILs on disk	9	9	PASS
+TIL from the title nudge	1	1	PASS
+Scheduled for Mon	- [ ] 2026-12-14 — Email Priya about Q1 budget	- [ ] 2026-12-14 — Email Priya about Q1 budget	PASS
+Fri: review item checked	1	1	PASS
+Fri: Priya 1:1 item routed	1	1	PASS
+Fri Log: review summary	1	1	PASS
+git: commits made by tend	18	18	PASS
+git: working tree clean	0	0	PASS
+readback: 0 failed

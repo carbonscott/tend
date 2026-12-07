@@ -1,62 +1,62 @@
 [
  {
-  "t": 1796604091.3645024,
+  "t": 1796604309.6397142,
   "label": "Setup: install, adopt a notes folder, shortcuts, doctor",
-  "offset": 0.4
+  "offset": 0.6
  },
  {
-  "t": 1796604115.9487588,
+  "t": 1796604333.7364829,
   "label": "Wed 14:00 · tend m starts the Design sync note",
-  "offset": 24.9
+  "offset": 24.7
  },
  {
-  "t": 1796604128.3218935,
+  "t": 1796604345.9319782,
   "label": "Thu 09:02 · d carries Wednesday forward and forces a decision at ↻3",
-  "offset": 37.3
+  "offset": 36.9
  },
  {
-  "t": 1796604135.9039767,
+  "t": 1796604353.5102046,
   "label": "Thu 11:40 · Top 3, then the dashboard",
-  "offset": 44.9
+  "offset": 44.5
  },
  {
-  "t": 1796604149.1946313,
+  "t": 1796604366.4879956,
   "label": "Thu 11:45 · m --close routes the meeting's action items",
-  "offset": 58.2
+  "offset": 57.5
  },
  {
-  "t": 1796604154.9183211,
+  "t": 1796604372.188401,
   "label": "Thu 14:32 · capture without opening an editor",
-  "offset": 63.9
+  "offset": 63.2
  },
  {
-  "t": 1796604168.8114395,
+  "t": 1796604386.109762,
   "label": "Thu 15:10 · TILs: the title nudge and the harvest",
-  "offset": 77.8
+  "offset": 77.1
  },
  {
-  "t": 1796604181.1653867,
+  "t": 1796604398.441897,
   "label": "Thu 16:00 · projects: list, log with prompts, archive",
-  "offset": 90.2
+  "offset": 89.4
  },
  {
-  "t": 1796604199.3641636,
+  "t": 1796604416.408451,
   "label": "Thu 16:20 · the team tracker, a decision, a copied summary",
-  "offset": 108.4
+  "offset": 107.4
  },
  {
-  "t": 1796604210.6478736,
+  "t": 1796604427.5632,
   "label": "Fri 16:30 · tend w, the guided weekly review",
-  "offset": 119.6
+  "offset": 118.6
  },
  {
-  "t": 1796604229.1630175,
+  "t": 1796604445.9318538,
   "label": "Fri 16:45 · find: a tag, the decisions, the fzf picker",
-  "offset": 138.2
+  "offset": 136.9
  },
  {
-  "t": 1796604238.6235924,
+  "t": 1796604455.491129,
   "label": "Read-back · git's record and an independent check of the files",
-  "offset": 147.6
+  "offset": 146.5
  }
 ]

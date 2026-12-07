@@ -1,0 +1,35 @@
+[38;5;245m00:47:35 notes$[39m git log --format='%h %ad %s' --date=format:%H:%M:%S | head -20
+b016708 00:47:23 tend weekly review
+ab68bc2 00:47:05 tend shared
+7189ee4 00:47:02 tend decide
+50af906 00:46:53 tend archive
+b25b874 00:46:51 tend log
+de3c78f 00:46:34 tend til harvest
+ad35476 00:46:31 tend til
+9c2d47a 00:46:24 tend check
+695707c 00:46:21 tend note
+6965889 00:46:18 tend note
+87b76a9 00:46:15 tend add
+72ed13a 00:46:09 tend meeting close
+324ee07 00:46:02 tend check
+e81ecb4 00:46:01 tend add
+9ed5308 00:45:59 tend add
+4093639 00:45:57 tend add
+34caa69 00:45:51 tend daily
+64fee86 00:45:36 tend meeting
+2369cdf 00:45:19 seed: the week so far
+[38;5;245m00:47:38 notes$[39m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
