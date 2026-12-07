@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tend — notes that sort themselves by how long they live</title>
+<style>
+body{margin:0;background:#0B0D10;color:#E6E3DA;font:17px/1.6 Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:64px 22px}
+.k{font:13px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#F2B45A}
+h1{font:700 clamp(48px,10vw,84px)/1 ui-monospace,Menlo,monospace;margin:14px 0 18px;letter-spacing:-.03em}
+h1 span{color:#F2B45A}
+p{color:#B4B9C3;max-width:680px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin-top:34px}
+a.card{display:block;background:#15181E;border:1px solid #252A32;border-radius:12px;padding:18px;text-decoration:none;color:#E6E3DA;min-height:44px}
+a.card:hover{border-color:#7CB7FF}
+a.card b{display:block;font-size:18px;margin-bottom:4px}
+a.card span{color:#B4B9C3;font-size:15px}
+pre{background:#15181E;border:1px solid #252A32;border-radius:10px;padding:14px 16px;overflow-x:auto;font:14px/1.6 ui-monospace,Menlo,monospace;margin-top:30px}
+</style></head><body><div class="wrap">
+<div class="k">A notes CLI · plain markdown</div>
+<h1><span>›</span> tend</h1>
+<p>Notes that sort themselves by how long they live. One command for your daily list, meetings, projects, team status and the things you learn. Every note is a markdown file in a folder you own.</p>
+<div class="cards">
+<a class="card" href="proof/"><b>End-to-end proof →</b><span>A recorded run of every command, 52 checks, an independent read-back.</span></a>
+<a class="card" href="mockup/"><b>The mockup →</b><span>The 11 screens designed before tend was built.</span></a>
+<a class="card" href="https://github.com/carbonscott/tend"><b>Source →</b><span>One Python file, standard library only.</span></a>
+</div>
+<pre>install -m 755 tend ~/.local/bin/
+tend init ~/notes
+eval "$(tend shell zsh)"     # optional: d, t "…", m "…", w</pre>
+</div></body></html>

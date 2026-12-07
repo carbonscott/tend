@@ -1,124 +1,124 @@
 {
  "host": "indigo-galaxy",
  "user": "exedev",
- "commit": "3ee761f",
- "start": "2026-12-07 00:45:09 UTC",
- "end": "2026-12-07 00:47:47 UTC",
+ "commit": "8fd7c3e",
+ "start": "2026-12-07 00:48:11 UTC",
+ "end": "2026-12-07 00:50:51 UTC",
  "cols": 118,
  "rows": 36,
- "duration": 158.5,
+ "duration": 160.1,
  "snaps": [
   {
    "name": "setup",
    "claim": "tend installs as one file, adopts a notes folder, adds shortcuts and checks itself",
-   "t": 1796604333.7364404,
-   "clock": "00:45:33 UTC",
+   "t": 1796604516.4417856,
+   "clock": "00:48:36 UTC",
    "story": "",
-   "offset": 24.7
+   "offset": 25.4
   },
   {
    "name": "meeting-new",
    "claim": "tend m links the project and copies attendees from the last Design sync",
-   "t": 1796604345.9319546,
-   "clock": "00:45:45 UTC",
+   "t": 1796604528.7004328,
+   "clock": "00:48:48 UTC",
    "story": "2026-12-09 14:00",
-   "offset": 36.9
+   "offset": 37.7
   },
   {
    "name": "daily",
    "claim": "tend d carries every unfinished item forward, counts moves and makes you decide at ↻3",
-   "t": 1796604353.510191,
-   "clock": "00:45:53 UTC",
+   "t": 1796604536.2980661,
+   "clock": "00:48:56 UTC",
    "story": "2026-12-10 09:02",
-   "offset": 44.5
+   "offset": 45.3
   },
   {
    "name": "dashboard",
    "claim": "tend on its own fits the day, next actions and what's waiting on one screen",
-   "t": 1796604366.4879835,
-   "clock": "00:46:06 UTC",
+   "t": 1796604549.4081678,
+   "clock": "00:49:09 UTC",
    "story": "2026-12-10 11:40",
-   "offset": 57.5
+   "offset": 58.4
   },
   {
    "name": "route",
    "claim": "tend m --close sends each action item where it will get done",
-   "t": 1796604372.188388,
-   "clock": "00:46:12 UTC",
+   "t": 1796604555.1204698,
+   "clock": "00:49:15 UTC",
    "story": "2026-12-10 11:45",
-   "offset": 63.2
+   "offset": 64.1
   },
   {
    "name": "capture",
    "claim": "tend +, tend . and tend x change today's daily without opening a file",
-   "t": 1796604386.1097465,
-   "clock": "00:46:26 UTC",
+   "t": 1796604569.1319418,
+   "clock": "00:49:29 UTC",
    "story": "2026-12-10 14:32",
-   "offset": 77.1
+   "offset": 78.1
   },
   {
    "name": "til",
    "claim": "tend t turns a topic into a claim and harvests Learned lines from project logs",
-   "t": 1796604398.4418824,
-   "clock": "00:46:38 UTC",
+   "t": 1796604581.6620047,
+   "clock": "00:49:41 UTC",
    "story": "2026-12-10 15:10",
-   "offset": 89.4
+   "offset": 90.7
   },
   {
    "name": "projects",
    "claim": "tend p and tend l keep one concrete next action per project",
-   "t": 1796604416.4084384,
-   "clock": "00:46:56 UTC",
+   "t": 1796604599.80128,
+   "clock": "00:49:59 UTC",
    "story": "2026-12-10 16:00",
-   "offset": 107.4
+   "offset": 108.8
   },
   {
    "name": "shared",
    "claim": "tend s shows the tracker; tend decide logs a decision and unblocks what it settles",
-   "t": 1796604427.5631871,
-   "clock": "00:47:07 UTC",
+   "t": 1796604611.264766,
+   "clock": "00:50:11 UTC",
    "story": "2026-12-10 16:20",
-   "offset": 118.6
+   "offset": 120.3
   },
   {
    "name": "weekly",
    "claim": "tend w walks five steps and applies each answer to the files",
-   "t": 1796604445.9318407,
-   "clock": "00:47:25 UTC",
+   "t": 1796604629.6811318,
+   "clock": "00:50:29 UTC",
    "story": "2026-12-11 16:30",
-   "offset": 136.9
+   "offset": 138.7
   },
   {
    "name": "find",
    "claim": "tend f searches every note type, and lists decisions across trackers",
-   "t": 1796604451.7078772,
-   "clock": "00:47:31 UTC",
+   "t": 1796604635.486691,
+   "clock": "00:50:35 UTC",
    "story": "2026-12-11 16:45",
-   "offset": 142.7
+   "offset": 144.5
   },
   {
    "name": "picker",
    "claim": "tend f -i opens an fzf picker with a live preview of the note",
-   "t": 1796604455.0133312,
-   "clock": "00:47:35 UTC",
+   "t": 1796604638.8242552,
+   "clock": "00:50:38 UTC",
    "story": "2026-12-11 16:45",
-   "offset": 146.0
+   "offset": 147.8
   },
   {
    "name": "gitlog",
    "claim": "git's own record: one commit per change tend made, 18 in all",
-   "t": 1796604460.3935897,
-   "clock": "00:47:40 UTC",
+   "t": 1796604644.0563486,
+   "clock": "00:50:44 UTC",
    "story": "2026-12-11 16:45",
-   "offset": 151.4
+   "offset": 153.1
   },
   {
    "name": "readback",
    "claim": "an independent grep/awk/git read-back of the notes folder: every check passes",
-   "t": 1796604467.408974,
-   "clock": "00:47:47 UTC",
+   "t": 1796604651.0212498,
+   "clock": "00:50:51 UTC",
    "story": "2026-12-11 16:45",
-   "offset": 158.4
+   "offset": 160.0
   }
  ]
 }

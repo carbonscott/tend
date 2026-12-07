@@ -1,11 +1,11 @@
-[38;5;245m00:45:33 notes$[39m at 2026-12-09 14:00
+[38;5;245m00:48:36 notes$[39m at 2026-12-09 14:00
 story clock → Wed Dec 9 14:00
-[38;5;245m00:45:34 notes$[39m m "Design sync" -p search
+[38;5;245m00:48:37 notes$[39m m "Design sync" -p search
   [38;5;114m+[39m meetings/2026-12-09-design-sync.md[38;5;245m · linked to search-revamp[39m
   [38;5;245mattendees copied from the last Design sync[39m
-[38;5;245m00:45:36 notes$[39m python3 "$REPO/demo/fill_design_sync.py" meetings/2026-12-09-design-sync.md  # stands in for typing
+[38;5;245m00:48:39 notes$[39m python3 "$REPO/demo/fill_design_sync.py" meetings/2026-12-09-design-sync.md  # stands in for typing
 filled meetings/2026-12-09-design-sync.md
-[38;5;245m00:45:41 notes$[39m sed -n '1,22p' meetings/2026-12-09-design-sync.md
+[38;5;245m00:48:43 notes$[39m sed -n '1,22p' meetings/2026-12-09-design-sync.md
 # Design sync — 2026-12-09
 Attendees: Ana, Marco, Lee, me
 Goal of this meeting: ship filters, settle ranking
@@ -28,7 +28,7 @@ Project: search-revamp
 ## Notes (raw)
 - filters are ready for staging; ranking weights still need sign-off
 - nobody owns the staging DB size yet
-[38;5;245m00:45:44 notes$[39m
+[38;5;245m00:48:46 notes$[39m
 
 
 

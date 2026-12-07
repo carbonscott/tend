@@ -1,4 +1,4 @@
-[38;5;245m00:47:40 notes$[39m bash "$REPO/proof/readback.sh" . | tee ~/readback.tsv | cut -f1,4 | column -t -s "$(printf '\t')"
+[38;5;245m00:50:44 notes$[39m bash "$REPO/proof/readback.sh" . | tee ~/readback.tsv | cut -f1,4 | column -t -s "$(printf '\t')"
 Thu Top 3: done items                        PASS
 Thu Top 3: open item                         PASS
 Thu: routed meeting item in Also             PASS
@@ -27,7 +27,7 @@ Fri Log: review summary                      PASS
 git: commits made by tend                    PASS
 git: working tree clean                      PASS
 readback: 0 failed
-[38;5;245m00:47:44 notes$[39m
+[38;5;245m00:50:47 notes$[39m
 
 
 

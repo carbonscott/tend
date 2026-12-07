@@ -75,7 +75,7 @@ Everything is plain markdown. tend keeps one small file of its own, `.tend/state
 ## Tests and demo
 
 ```sh
-python3 tests/run.py                  # 50 end-to-end checks against the real executable
+python3 tests/run.py                  # 52 end-to-end checks against the real executable
 python3 demo/seed.py /tmp/demo-notes  # the mockup's story as real files
 ```
 

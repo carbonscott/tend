@@ -1,62 +1,62 @@
 [
  {
-  "t": 1796604309.6397142,
+  "t": 1796604492.2388804,
   "label": "Setup: install, adopt a notes folder, shortcuts, doctor",
-  "offset": 0.6
+  "offset": 1.2
  },
  {
-  "t": 1796604333.7364829,
+  "t": 1796604516.4418063,
   "label": "Wed 14:00 · tend m starts the Design sync note",
-  "offset": 24.7
+  "offset": 25.4
  },
  {
-  "t": 1796604345.9319782,
+  "t": 1796604528.70045,
   "label": "Thu 09:02 · d carries Wednesday forward and forces a decision at ↻3",
-  "offset": 36.9
+  "offset": 37.7
  },
  {
-  "t": 1796604353.5102046,
+  "t": 1796604536.2980785,
   "label": "Thu 11:40 · Top 3, then the dashboard",
-  "offset": 44.5
+  "offset": 45.3
  },
  {
-  "t": 1796604366.4879956,
+  "t": 1796604549.4081826,
   "label": "Thu 11:45 · m --close routes the meeting's action items",
-  "offset": 57.5
+  "offset": 58.4
  },
  {
-  "t": 1796604372.188401,
+  "t": 1796604555.1204839,
   "label": "Thu 14:32 · capture without opening an editor",
-  "offset": 63.2
+  "offset": 64.1
  },
  {
-  "t": 1796604386.109762,
+  "t": 1796604569.1319547,
   "label": "Thu 15:10 · TILs: the title nudge and the harvest",
-  "offset": 77.1
+  "offset": 78.1
  },
  {
-  "t": 1796604398.441897,
+  "t": 1796604581.6620224,
   "label": "Thu 16:00 · projects: list, log with prompts, archive",
-  "offset": 89.4
+  "offset": 90.7
  },
  {
-  "t": 1796604416.408451,
+  "t": 1796604599.8013027,
   "label": "Thu 16:20 · the team tracker, a decision, a copied summary",
-  "offset": 107.4
+  "offset": 108.8
  },
  {
-  "t": 1796604427.5632,
+  "t": 1796604611.2647865,
   "label": "Fri 16:30 · tend w, the guided weekly review",
-  "offset": 118.6
+  "offset": 120.3
  },
  {
-  "t": 1796604445.9318538,
+  "t": 1796604629.681155,
   "label": "Fri 16:45 · find: a tag, the decisions, the fzf picker",
-  "offset": 136.9
+  "offset": 138.7
  },
  {
-  "t": 1796604455.491129,
+  "t": 1796604639.3026886,
   "label": "Read-back · git's record and an independent check of the files",
-  "offset": 146.5
+  "offset": 148.3
  }
 ]

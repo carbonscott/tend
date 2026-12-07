@@ -1,0 +1,477 @@
+{
+ "ran": 52,
+ "passed": 52,
+ "failed": 0,
+ "seconds": 10.4,
+ "python": "3.12.3",
+ "rows": [
+  {
+   "id": "T01Setup.test_doctor_flags_broken_template",
+   "group": "Setup",
+   "claim": "doctor notices a template that lost a heading tend needs.",
+   "expected": "'template missing a heading: daily.md'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.21
+  },
+  {
+   "id": "T01Setup.test_init_fresh",
+   "group": "Setup",
+   "claim": "init creates the five note folders, six templates and a config.",
+   "expected": "'wrote 6 templates'; folders daily til meetings projects shared templates; config dir = notes",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.11
+  },
+  {
+   "id": "T01Setup.test_init_keeps_your_templates",
+   "group": "Setup",
+   "claim": "init on an existing folder keeps templates you edited.",
+   "expected": "second run says 'kept your 6 templates'; the edit survives",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.3
+  },
+  {
+   "id": "T01Setup.test_init_relative_path",
+   "group": "Setup",
+   "claim": "init with a relative path stores an absolute one, so tend works from any folder.",
+   "expected": "config dir is the absolute notes path",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.37
+  },
+  {
+   "id": "T01Setup.test_missing_notes_folder",
+   "group": "Setup",
+   "claim": "Every command refuses to run without a notes folder and says how to fix it.",
+   "expected": "exit 1, 'no notes folder', 'tend init'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.12
+  },
+  {
+   "id": "T01Setup.test_version_help_unknown",
+   "group": "Setup",
+   "claim": "--version and help work; an unknown command exits 2.",
+   "expected": "'tend 0.1.0'; help lists 'tend w'; 'unknown command: zap' with exit 2",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.26
+  },
+  {
+   "id": "T02Shell.test_shortcuts_skip_taken_names",
+   "group": "Shell",
+   "claim": "Shell shortcuts define one-letter functions and skip names your shell already uses.",
+   "expected": "with alias l set, TEND_SKIPPED has l; d works and creates today's daily",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.22
+  },
+  {
+   "id": "T03Daily.test_bad_day_reprompts",
+   "group": "Daily",
+   "claim": "An answer that isn't a day gets a hint and a second chance.",
+   "expected": "hint 'say mon\u2026sun'; 'wed' from Thu Dec 10 lands on Wed Dec 16",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.13
+  },
+  {
+   "id": "T03Daily.test_carry_over",
+   "group": "Daily",
+   "claim": "tend d carries Wednesday's parked items and catches the unparked one, counting moves.",
+   "expected": "'Carried 3 items from Wed Dec 9', 'Caught 1'; \u21bb1 \u21bb1 \u21bb3 \u21bb1 in Thursday's Also",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.17
+  },
+  {
+   "id": "T03Daily.test_decide_drop",
+   "group": "Daily",
+   "claim": "d drops the item and leaves a log line saying so.",
+   "expected": "item gone; Log has 'dropped \"Clean up old feature flags\" (moved 3\u00d7)'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.13
+  },
+  {
+   "id": "T03Daily.test_decide_promote",
+   "group": "Daily",
+   "claim": "At \u21bb3, p promotes the item to a project with a next action, and takes it off the daily.",
+   "expected": "brief Next action set; log Did says 'promoted \u2026 after moving 3 times'; daily Log line",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.12
+  },
+  {
+   "id": "T03Daily.test_decide_schedule_then_it_arrives",
+   "group": "Daily",
+   "claim": "s schedules the item; on that day tend d puts it in Top 3 with the count reset.",
+   "expected": "scheduled.md has 2026-12-14; Mon's Top 3 has the item without \u21bb",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.19
+  },
+  {
+   "id": "T03Daily.test_first_daily",
+   "group": "Daily",
+   "claim": "The very first daily says there is nothing to carry.",
+   "expected": "'First daily here'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.12
+  },
+  {
+   "id": "T03Daily.test_keep_asks_once_a_day",
+   "group": "Daily",
+   "claim": "k keeps the item, and tend d doesn't ask again the same day.",
+   "expected": "'Kept at \u21bb3'; second tend d has no 'has moved 3 times'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.18
+  },
+  {
+   "id": "T03Daily.test_no_answer_means_keep",
+   "group": "Daily",
+   "claim": "With no answer at all (end of input), the item is kept, never dropped.",
+   "expected": "'Kept at \u21bb3'; item still in the daily",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.09
+  },
+  {
+   "id": "T04Capture.test_add",
+   "group": "Capture",
+   "claim": "tend + adds to Also and reports the number tend ls will use.",
+   "expected": "'+ Also #5 \u00b7 daily/2026-12-10.md'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.18
+  },
+  {
+   "id": "T04Capture.test_log_line",
+   "group": "Capture",
+   "claim": "tend . stamps the time and replaces the template's placeholder line.",
+   "expected": "'14:32 \u2014 logged'; file has '- 14:32 \u2014 Root cause\u2026' and no 'HH:MM'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.17
+  },
+  {
+   "id": "T04Capture.test_ls_and_check",
+   "group": "Capture",
+   "claim": "ls numbers Top 3 then Also; x checks off by number; bad numbers are refused.",
+   "expected": "x 1 3 marks two items; x 99 exits 1 'no item 99 (tend ls shows 1\u20136)'; -u unchecks",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.73
+  },
+  {
+   "id": "T04Capture.test_project_note_prefixes",
+   "group": "Capture",
+   "claim": "learned: and next: file a project note under that heading; next: also updates the brief.",
+   "expected": "log 2026-12-10 has Learned line; brief Next action replaced",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.31
+  },
+  {
+   "id": "T04Capture.test_promote_by_number",
+   "group": "Capture",
+   "claim": "tend promote N turns daily item N into a project.",
+   "expected": "projects/email-priya-about-q1-budget/ exists; item gone from daily",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.19
+  },
+  {
+   "id": "T04Capture.test_top_three_stays_three",
+   "group": "Capture",
+   "claim": "--top fills Top 3, and a fourth goes to Also with a notice.",
+   "expected": "'Top 3 is full, so this goes in Also.'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.49
+  },
+  {
+   "id": "T05Til.test_claim_passes",
+   "group": "Til",
+   "claim": "A title written as a claim is not questioned.",
+   "expected": "no 'reads like a topic'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.13
+  },
+  {
+   "id": "T05Til.test_enter_keeps_title",
+   "group": "Til",
+   "claim": "Pressing enter at the title prompt keeps your original title.",
+   "expected": "til/2026-12-10-postgres-indexes.md",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.11
+  },
+  {
+   "id": "T05Til.test_harvest",
+   "group": "Til",
+   "claim": "--harvest offers Learned lines from project logs once; picked ones become TILs with their source.",
+   "expected": "'2 Learned lines'; pick 1 makes the tomatoes TIL; next run offers only BM25",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.19
+  },
+  {
+   "id": "T05Til.test_list",
+   "group": "Til",
+   "claim": "tend t lists TILs newest first and counts the rest.",
+   "expected": "first is the Nov 28 Python TIL; '\u2026 3 more'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.09
+  },
+  {
+   "id": "T05Til.test_topic_gets_rewritten",
+   "group": "Til",
+   "claim": "A topic-like title is flagged and the claim you type becomes the title and file name.",
+   "expected": "'(2 words, no verb)'; til/2026-12-10-partial-indexes-skip-rows-that-fail-the-where-clause.md",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.09
+  },
+  {
+   "id": "T06Meetings.test_close_asks_which_tracker",
+   "group": "Meetings",
+   "claim": "A meeting with team items but no project asks which tracker to use.",
+   "expected": "prompt answered 'search' puts Ana's item in shared/search-revamp.md",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.09
+  },
+  {
+   "id": "T06Meetings.test_close_declined",
+   "group": "Meetings",
+   "claim": "Answering n routes nothing and leaves the meeting open.",
+   "expected": "'Nothing routed.'; no Closed line",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.18
+  },
+  {
+   "id": "T06Meetings.test_close_routes_everything",
+   "group": "Meetings",
+   "claim": "--close sends mine to the daily, others to the tracker, ownerless to Blocked, decisions to the log.",
+   "expected": "daily item with '(from Design sync, due Fri)'; 3 tracker rows; #blocked bullet; 2 decisions; Closed line",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.32
+  },
+  {
+   "id": "T06Meetings.test_close_when_nothing_open",
+   "group": "Meetings",
+   "claim": "With every meeting routed, --close says so.",
+   "expected": "'No open meetings with action items to route.'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.19
+  },
+  {
+   "id": "T06Meetings.test_new_meeting",
+   "group": "Meetings",
+   "claim": "tend m links the project and copies attendees from the last meeting with that name.",
+   "expected": "'Attendees: Ana, Marco, Lee, me'; 'Project: search-revamp'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.09
+  },
+  {
+   "id": "T07Projects.test_archive",
+   "group": "Projects",
+   "claim": "--archive moves a project to projects/_archive/ and off the list; archiving it again is refused.",
+   "expected": "projects/_archive/home-network/brief.md exists; tend p no longer lists it; second archive exits 1",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.27
+  },
+  {
+   "id": "T07Projects.test_list",
+   "group": "Projects",
+   "claim": "tend p shows each project's next action, last log, staleness and team health.",
+   "expected": "search-revamp yellow; garden-planner 4d; home-network 'no next action' and '23d stale'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.09
+  },
+  {
+   "id": "T07Projects.test_log_prompts",
+   "group": "Projects",
+   "claim": "Without flags tend l asks for each field and skips the empty ones.",
+   "expected": "Did and Next filled, Learned and Stuck on left empty",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.09
+  },
+  {
+   "id": "T07Projects.test_log_with_flags",
+   "group": "Projects",
+   "claim": "tend l writes today's entry; its Next becomes the brief's Next action.",
+   "expected": "entry 2026-12-10 with Did and Next; brief Next replaced",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.1
+  },
+  {
+   "id": "T07Projects.test_unknown_and_ambiguous",
+   "group": "Projects",
+   "claim": "Unknown names are refused; names that match two projects are too.",
+   "expected": "'no project matches \"nope\"'; 'matches garden-planner, garden-shed'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.26
+  },
+  {
+   "id": "T08Shared.test_copy_without_clipboard",
+   "group": "Shared",
+   "claim": "--copy with no clipboard available prints the summary instead of failing.",
+   "expected": "'no clipboard here'; summary starts '*search-revamp*'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.12
+  },
+  {
+   "id": "T08Shared.test_decide_unblocks",
+   "group": "Shared",
+   "claim": "tend decide logs the decision and unblocks the matching blocked item.",
+   "expected": "'unblocked \"Decide staging DB size\"'; row owner Lee, status 'to do'; no #blocked left",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.44
+  },
+  {
+   "id": "T08Shared.test_health",
+   "group": "Shared",
+   "claim": "--health updates the header and the date; a bad value is refused.",
+   "expected": "'Health: \ud83d\udfe2 green', 'Last updated: 2026-12-10'; purple exits 1",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.22
+  },
+  {
+   "id": "T08Shared.test_show",
+   "group": "Shared",
+   "claim": "tend s renders the tracker: header, this week, blocked, the last three decisions.",
+   "expected": "'owner you', '\u25cf yellow', 'DECISIONS \u00b7 last 3 of 5', newest first 'Nov 30  Demo every Friday'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.11
+  },
+  {
+   "id": "T08Shared.test_stale_warning",
+   "group": "Shared",
+   "claim": "A tracker not updated for over a week says so.",
+   "expected": "on Dec 17, '! not updated for 9 days'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.11
+  },
+  {
+   "id": "T09Dashboard.test_dashboard",
+   "group": "Dashboard",
+   "claim": "tend alone shows today, next actions, what's waiting and a TIL, in one screen.",
+   "expected": "'Thu Dec 10 \u00b7 11:40 \u00b7 week 50', 'due tomorrow', 'Top 3: 1 of 3 done', Priya 1:1 waiting, stale home-network",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.54
+  },
+  {
+   "id": "T10Weekly.test_full_review",
+   "group": "Weekly",
+   "claim": "tend w walks five steps and applies every answer to the files.",
+   "expected": "Email scheduled Mon; Review done; flags dropped; Priya item routed; home-network archived; tracker updated Fri; tomatoes TIL; Friday Log line with the summary; 'Next review: Fri Dec 18'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.46
+  },
+  {
+   "id": "T10Weekly.test_quit_early",
+   "group": "Weekly",
+   "claim": "q stops the review without finishing it.",
+   "expected": "no 'Review done'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.25
+  },
+  {
+   "id": "T11Find.test_decisions_since",
+   "group": "Find",
+   "claim": "--decisions --since lists recent decisions newest first and drops older ones.",
+   "expected": "with --since 14d on Dec 10, 'Demo every Friday' first, no 'side panel' (Nov 25)",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.1
+  },
+  {
+   "id": "T11Find.test_picker_without_fzf_tty",
+   "group": "Find",
+   "claim": "-i without a terminal falls back to a numbered list and prints the pick.",
+   "expected": "picking 1 prints a path:line",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.09
+  },
+  {
+   "id": "T11Find.test_preview_through_a_shell",
+   "group": "Find",
+   "claim": "The picker's preview command survives the shell fzf runs it through, quotes and spaces included.",
+   "expected": "exit 0, the path printed, the matching line marked",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.09
+  },
+  {
+   "id": "T11Find.test_tag",
+   "group": "Find",
+   "claim": "tend f finds a tag across note types and labels each hit.",
+   "expected": "a shared hit in search-revamp.md and a daily hit in 2026-12-08.md",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.27
+  },
+  {
+   "id": "T11Find.test_til_only",
+   "group": "Find",
+   "claim": "--til searches only TILs.",
+   "expected": "exactly one hit, labelled til",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.1
+  },
+  {
+   "id": "T12Plumbing.test_autocommit",
+   "group": "Plumbing",
+   "claim": "With autocommit on and a git repo, every change becomes a commit.",
+   "expected": "last commit subject 'tend add'",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.12
+  },
+  {
+   "id": "T12Plumbing.test_colour_switch",
+   "group": "Plumbing",
+   "claim": "Colour follows TEND_COLOR and NO_COLOR.",
+   "expected": "always \u2192 ANSI codes; never \u2192 none",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.18
+  },
+  {
+   "id": "T12Plumbing.test_template_override",
+   "group": "Plumbing",
+   "claim": "A template in templates/ wins over the built-in one.",
+   "expected": "new TIL contains the custom line",
+   "status": "PASS",
+   "detail": "",
+   "seconds": 0.1
+  }
+ ]
+}

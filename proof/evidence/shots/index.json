@@ -1,0 +1,128 @@
+[
+ {
+  "name": "setup",
+  "claim": "tend installs as one file, adopts a notes folder, adds shortcuts and checks itself",
+  "legend": [
+   "tend init found the seeded note folders and wrote its six templates and a config file.",
+   "Shell shortcuts turned on d t m p l s f and left w alone, because Linux already has a w command.",
+   "tend doctor checks the folder, templates, git repo, fzf, editor and shortcuts: all green."
+  ]
+ },
+ {
+  "name": "meeting-new",
+  "claim": "tend m links the project and copies attendees from the last Design sync",
+  "legend": [
+   "The m shortcut created the note, linked it to search-revamp, and copied the attendees from the Nov 25 Design sync.",
+   "The file's header: attendees carried over, project linked.",
+   "The notes as typed (by the stand-in script): one item for me, two for teammates, one with no owner."
+  ]
+ },
+ {
+  "name": "daily",
+  "claim": "tend d carries every unfinished item forward, counts moves and makes you decide at ↻3",
+  "legend": [
+   "Wednesday's three parked items moved into Thursday with their move counts: two at ↻1, the flags item at ↻3.",
+   "An unchecked item that was never parked is caught and carried too, so it can't silently vanish.",
+   "At ↻3 tend asks for a decision; p turned the item into a project with a next action and took it off the daily."
+  ]
+ },
+ {
+  "name": "dashboard",
+  "claim": "tend on its own fits the day, next actions and what's waiting on one screen",
+  "legend": [
+   "Today's Top 3 with progress (1 of 3 done) and the Also count, all carried in from Wednesday.",
+   "One next action per project: the promoted project is new today, home-network is flagged stale at 23 days, search-revamp shows its team health.",
+   "Two meetings still have unrouted action items, each with the command that fixes it.",
+   "An older TIL comes back, picked by date so it changes every day."
+  ]
+ },
+ {
+  "name": "route",
+  "claim": "tend m --close sends each action item where it will get done",
+  "legend": [
+   "Each action item's destination: mine to the daily, Ana's and Marco's to the team tracker, the ownerless one to Blocked.",
+   "Both decisions, with who made them, go to the tracker's decisions log.",
+   "One y routes everything and closes the meeting, so the dashboard stops asking about it."
+  ]
+ },
+ {
+  "name": "capture",
+  "claim": "tend +, tend . and tend x change today's daily without opening a file",
+  "legend": [
+   "tend + adds to Also and reports the number tend ls will use.",
+   "tend . stamps the story time into the daily's Log; with -p and learned: it files the note in the project log.",
+   "tend ls numbers Top 3 then Also, with move counts and where routed items came from.",
+   "tend x 2 8 checks off two items by number; Top 3 is now 2 of 3."
+  ]
+ },
+ {
+  "name": "til",
+  "claim": "tend t turns a topic into a claim and harvests Learned lines from project logs",
+  "legend": [
+   "\"postgres indexes\" was flagged as a topic; the claim typed at the prompt became the title and the file name.",
+   "--harvest listed three Learned lines from project logs; picking 2 made the BM25 TIL.",
+   "The TIL list reads like a list of facts, newest first."
+  ]
+ },
+ {
+  "name": "projects",
+  "claim": "tend p and tend l keep one concrete next action per project",
+  "legend": [
+   "Every project with its next action, last log and team health; home-network is 23 days stale.",
+   "tend l asked for each field, skipped the empty one, and copied Next into the brief.",
+   "Archiving moved home-network to projects/_archive/, keeping its brief and log."
+  ]
+ },
+ {
+  "name": "shared",
+  "claim": "tend s shows the tracker; tend decide logs a decision and unblocks what it settles",
+  "legend": [
+   "The team tracker in the terminal: the routed tasks, including the blocked one with no owner.",
+   "tend decide logged Lee's decision and unblocked the matching item, setting Lee as its owner.",
+   "Health set to green, and the chat summary went to the tmux buffer: show-buffer prints it back."
+  ]
+ },
+ {
+  "name": "weekly",
+  "claim": "tend w walks five steps and applies each answer to the files",
+  "legend": [
+   "Items that moved twice: one scheduled for Monday, one done, one kept.",
+   "The Priya 1:1's forgotten action item was found and routed to the daily.",
+   "Each project's next action was confirmed, and one was replaced.",
+   "The review ends with a summary line written into Friday's daily."
+  ]
+ },
+ {
+  "name": "find",
+  "claim": "tend f searches every note type, and lists decisions across trackers",
+  "legend": [
+   "A tag search across every note type; the staging DB item is no longer blocked, so only Tuesday's line is left.",
+   "Every decision across trackers in the last 30 days, newest first."
+  ]
+ },
+ {
+  "name": "picker",
+  "claim": "tend f -i opens an fzf picker with a live preview of the note",
+  "legend": [
+   "fzf opened with the query; 17 notes match.",
+   "The selected hit: an action item in the Nov 25 Design sync.",
+   "The preview pane shows that note around the hit, with the matching line marked."
+  ]
+ },
+ {
+  "name": "gitlog",
+  "claim": "git's own record: one commit per change tend made, 18 in all",
+  "legend": [
+   "git's own record: autocommit made one commit per change, 18 in all, newest first, with wall-clock times.",
+   "The starting state, committed before tend touched anything."
+  ]
+ },
+ {
+  "name": "readback",
+  "claim": "an independent grep/awk/git read-back of the notes folder: every check passes",
+  "legend": [
+   "proof/readback.sh reads the folder with grep, awk and git only, sharing no code with tend: every row PASS.",
+   "The read-back's own total."
+  ]
+ }
+]
