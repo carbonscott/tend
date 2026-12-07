@@ -1,0 +1,35 @@
+[38;5;245m00:43:19 notes$[39m at 2026-12-10 16:20
+story clock → Thu Dec 10 16:20
+[38;5;245m00:43:20 notes$[39m s search
+[1m[38;5;210msearch-revamp[0m[38;5;245m · status[39m                        [38;5;245mowner [39myou[38;5;245m · updated [39mtoday[38;5;245m · [38;5;215m●[39m yellow
+
+[1m[38;5;210mTHIS WEEK[0m
+  [1m[38;5;245mTASK[0m                            [1m[38;5;245mOWNER[0m    [1m[38;5;245mSTATUS[0m        [1m[38;5;245mDUE[0m
+  Ranking-weights proposal        you      [38;5;111min progress[39m   Fri
+  Sign off on ranking weights     Ana      [38;5;245mto do[39m         Mon
+  Mock up filter chips            Marco    [38;5;245mto do[39m         Dec 16
+  Decide staging DB size          [38;5;215mnone[39m     [38;5;210mblocked[39m       —
+
+[1m[38;5;210mBLOCKED / NEEDS DECISION[0m
+  [38;5;215m![39m Decide staging DB size[38;5;245m · no owner · from Design sync, Dec 9[39m
+
+[1m[38;5;210mDECISIONS[0m[38;5;245m · last 3 of 7[39m
+  [38;5;245mDec 10[39m  Keep BM25, tune field boosts[38;5;245m · Ana, Marco · from Design sync[39m
+  [38;5;245mDec 10[39m  Ship filters behind a flag[38;5;245m · Ana · avoids a big-bang launch[39m
+  [38;5;245mNov 30[39m  Demo every Friday[38;5;245m · team · keeps stakeholders close[39m
+[38;5;245m00:43:21 notes$[39m tend decide search "Staging DB: 50 GB" --by Lee --why "fits budget"
+  [38;5;114m+[39m decisions log [38;5;245m·[39m 2026-12-10 — Staging DB: 50 GB — Lee — fits budget
+  [38;5;114m✓[39m unblocked "Decide staging DB size"[38;5;245m · owner set to Lee[39m
+[38;5;245m00:43:25 notes$[39m s search --health green --copy && tmux show-buffer && echo
+  [38;5;114m✓[39m health [38;5;114m●[39m green[38;5;245m · [39mcopied a 8-line summary for chat to the tmux buffer
+*search-revamp* — green · updated 2026-12-10
+This week:
+• Ranking-weights proposal — you — in progress — Fri
+• Sign off on ranking weights — Ana — to do — Mon
+• Mock up filter chips — Marco — to do — Dec 16
+• Decide staging DB size — Lee — to do — —
+Blocked: nothing
+Latest decision: 2026-12-10 — Staging DB: 50 GB (Lee)
+[38;5;245m00:43:28 notes$[39m
+
+

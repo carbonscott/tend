@@ -1,76 +1,116 @@
 {
  "host": "indigo-galaxy",
  "user": "exedev",
- "commit": "6c5d905",
- "start": "2026-12-07 00:38:45 UTC",
- "end": "2026-12-07 00:41:03 UTC",
+ "commit": "84da4a1",
+ "start": "2026-12-07 00:41:31 UTC",
+ "end": "2026-12-07 00:44:07 UTC",
  "cols": 118,
  "rows": 36,
- "duration": 138.0,
+ "duration": 156.7,
  "snaps": [
   {
    "name": "setup",
    "claim": "tend installs as one file, adopts a notes folder, adds shortcuts and checks itself",
-   "t": 1796603950.4789944,
-   "clock": "00:39:10 UTC",
+   "t": 1796604115.9487357,
+   "clock": "00:41:55 UTC",
    "story": "",
-   "offset": 25.5
+   "offset": 24.9
   },
   {
    "name": "meeting-new",
    "claim": "tend m links the project and copies attendees from the last Design sync",
-   "t": 1796603962.8711495,
-   "clock": "00:39:22 UTC",
+   "t": 1796604128.3218591,
+   "clock": "00:42:08 UTC",
    "story": "2026-12-09 14:00",
-   "offset": 37.9
+   "offset": 37.3
   },
   {
    "name": "daily",
    "claim": "tend d carries every unfinished item forward, counts moves and makes you decide at ↻3",
-   "t": 1796603970.545945,
-   "clock": "00:39:30 UTC",
+   "t": 1796604135.903963,
+   "clock": "00:42:15 UTC",
    "story": "2026-12-10 09:02",
-   "offset": 45.5
+   "offset": 44.9
   },
   {
    "name": "dashboard",
    "claim": "tend on its own fits the day, next actions and what's waiting on one screen",
-   "t": 1796603983.4744768,
-   "clock": "00:39:43 UTC",
+   "t": 1796604149.1946166,
+   "clock": "00:42:29 UTC",
    "story": "2026-12-10 11:40",
-   "offset": 58.5
+   "offset": 58.2
   },
   {
    "name": "route",
    "claim": "tend m --close sends each action item where it will get done",
-   "t": 1796603989.1780107,
-   "clock": "00:39:49 UTC",
+   "t": 1796604154.9183059,
+   "clock": "00:42:34 UTC",
    "story": "2026-12-10 11:45",
-   "offset": 64.2
+   "offset": 63.9
   },
   {
    "name": "capture",
    "claim": "tend +, tend . and tend x change today's daily without opening a file",
-   "t": 1796604003.1701994,
-   "clock": "00:40:03 UTC",
+   "t": 1796604168.8114264,
+   "clock": "00:42:48 UTC",
    "story": "2026-12-10 14:32",
-   "offset": 78.2
+   "offset": 77.8
   },
   {
    "name": "til",
    "claim": "tend t turns a topic into a claim and harvests Learned lines from project logs",
-   "t": 1796604015.6177382,
-   "clock": "00:40:15 UTC",
+   "t": 1796604181.1653707,
+   "clock": "00:43:01 UTC",
    "story": "2026-12-10 15:10",
-   "offset": 90.6
+   "offset": 90.2
   },
   {
    "name": "projects",
    "claim": "tend p and tend l keep one concrete next action per project",
-   "t": 1796604033.708892,
-   "clock": "00:40:33 UTC",
+   "t": 1796604199.3641405,
+   "clock": "00:43:19 UTC",
    "story": "2026-12-10 16:00",
-   "offset": 108.7
+   "offset": 108.4
+  },
+  {
+   "name": "shared",
+   "claim": "tend s shows the tracker; tend decide logs a decision and unblocks what it settles",
+   "t": 1796604210.6478596,
+   "clock": "00:43:30 UTC",
+   "story": "2026-12-10 16:20",
+   "offset": 119.6
+  },
+  {
+   "name": "weekly",
+   "claim": "tend w walks five steps and applies each answer to the files",
+   "t": 1796604229.16299,
+   "clock": "00:43:49 UTC",
+   "story": "2026-12-11 16:30",
+   "offset": 138.2
+  },
+  {
+   "name": "find",
+   "claim": "tend f searches every note type, and lists decisions across trackers",
+   "t": 1796604234.9514458,
+   "clock": "00:43:54 UTC",
+   "story": "2026-12-11 16:45",
+   "offset": 144.0
+  },
+  {
+   "name": "picker",
+   "claim": "tend f -i opens an fzf picker with a live preview of the note",
+   "t": 1796604238.153235,
+   "clock": "00:43:58 UTC",
+   "story": "2026-12-11 16:45",
+   "offset": 147.2
+  },
+  {
+   "name": "readback",
+   "claim": "git's own log and a grep/awk read-back confirm the files, without tend's code",
+   "t": 1796604247.5415301,
+   "clock": "00:44:07 UTC",
+   "story": "2026-12-11 16:45",
+   "offset": 156.5
   }
  ]
 }

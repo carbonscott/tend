@@ -250,9 +250,11 @@ def demo():
 
     chapter("Read-back · git's record and an independent check of the files")
     clear()
-    run("git log --format='%h %s' | head -20", pause=1)
-    run('bash "$REPO/proof/readback.sh" . | column -t -s "$(printf \'\\t\')" | cut -c1-116', pause=3)
-    snap("readback", "git's own log and a grep/awk read-back confirm the files, without tend's code")
+    run("git log --format='%h %ad %s' --date=format:%H:%M:%S | head -20", pause=2)
+    snap("gitlog", "git's own record: one commit per change tend made, 18 in all")
+    clear()
+    run('bash "$REPO/proof/readback.sh" . | tee ~/readback.tsv | cut -f1,4 | column -t -s "$(printf \'\\t\')"', pause=3)
+    snap("readback", "an independent grep/awk/git read-back of the notes folder: every check passes")
 
 
 def finish():
@@ -272,6 +274,8 @@ def finish():
         ch["offset"] = round(ch["t"] - start, 1)
     for s in snaps:
         s["offset"] = round(s["t"] - start, 1)
+    if (DEMO / "readback.tsv").exists():
+        shutil.copy(DEMO / "readback.tsv", OUT / "readback.tsv")
     (OUT / "chapters.json").write_text(json.dumps(chapters, indent=1, ensure_ascii=False))
     commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     (OUT / "meta.json").write_text(json.dumps({

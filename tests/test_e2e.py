@@ -7,6 +7,7 @@ down before the run. Run: python3 tests/run.py  (or python3 -m unittest -v tests
 import importlib.util
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -505,7 +506,7 @@ class T10Weekly(Case):
         self.thursday()
         self.design_sync()
         self.tend("m", "--close", "design", input="y\n")
-        answers = "s\nmon\nx\nd\nk\n" + "y\n" + "\na\n\n" + "y\n" + "1\n"
+        answers = "s\nmon\nx\nd\nk\n" + "y\n" + "\na\n\n" + "h\ngreen\n" + "1\n"
         out = self.tend("w", input=answers, today="2026-12-11", now="16:30")
         self.assertIn("Review done", out)
         self.assertIn("Next review: Fri Dec 18", out)
@@ -516,6 +517,7 @@ class T10Weekly(Case):
         self.assertIn('dropped "Clean up old feature flags"', fri)
         self.assertTrue((self.notes / "projects" / "_archive" / "home-network").exists())
         self.assertIn("Last updated: 2026-12-11", self.file("shared/search-revamp.md"))
+        self.assertIn("Health: 🟢 green", self.file("shared/search-revamp.md"))
         self.assertTrue((self.notes / "til" / "2026-12-11-tomatoes-and-basil-share-a-45-cm-spacing.md").exists())
         self.assertIn("- 16:30 — weekly review: 1 scheduled, 1 dropped, 1 done, 1 item routed, "
                       "1 project archived, 1 TIL, 1 tracker updated", fri)
@@ -552,6 +554,18 @@ class T11Find(Case):
         out = [l for l in self.tend("f", "--til", "worktree").splitlines() if l.strip()]
         self.assertEqual(len(out), 1)
         self.assertTrue(out[0].strip().startswith("til"))
+
+    def test_preview_through_a_shell(self):
+        """The picker's preview command survives the shell fzf runs it through, quotes and spaces included.
+        expected: exit 0, the path printed, the matching line marked"""
+        line = next(i for i, l in enumerate(self.file("shared/search-revamp.md").splitlines(), 1) if "Demo every Friday" in l)
+        q = "demo every friday's"
+        cmd = f"{shlex.quote(str(TEND))} _preview shared/search-revamp.md:{line} {shlex.quote(q)}"
+        p = subprocess.run(["sh", "-c", cmd], capture_output=True, text=True, env=self.env)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn("Traceback", p.stderr)
+        self.assertIn("shared/search-revamp.md", p.stdout)
+        self.assertIn("▌- 2026-11-30 — Demo every Friday", p.stdout)
 
     def test_picker_without_fzf_tty(self):
         """-i without a terminal falls back to a numbered list and prints the pick.

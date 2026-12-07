@@ -1,0 +1,50 @@
+[38;5;245m00:43:58 notes$[39m git log --format='%h %s' | head -20
+0ca6e5e tend weekly review
+4d97299 tend shared
+b854781 tend decide
+00e6cbf tend archive
+2efcc21 tend log
+df1bc73 tend til harvest
+5cf1891 tend til
+8d320bc tend check
+9bc53ac tend note
+c60e2fd tend note
+62b4339 tend add
+b7f47ab tend meeting close
+6528e5e tend check
+0cee936 tend add
+31ca3a1 tend add
+86cf8bd tend add
+5362e90 tend daily
+1fa606b tend meeting
+9868daa seed: the week so far
+[38;5;245m00:44:00 notes$[39m bash "$REPO/proof/readback.sh" . | column -t -s "$(printf '\t')" | cut -c1-116
+Thu Top 3: done items                        2                                               2
+Thu Top 3: open item                         - [ ] Draft garden-planner M2 plan              - [ ] Draft garden-plan
+Thu: routed meeting item in Also             1                                               1
+Thu: captured item checked off               1                                               1
+Thu Log: 14:32 line                          1                                               1
+Thu Log: promotion recorded                  1                                               1
+Thu: the ↻3 item left the daily              0                                               0
+Promoted project brief: next action          - Delete the flags nobody reads                 - Delete the flags nobo
+garden-planner: Thu log entry fields         3                                               3
+garden-planner brief: next action            - Order 6 tomato starts before the 15th         - Order 6 tomato starts
+search-revamp log: Learned line from tend .  1                                               1
+home-network archived                        yes                                             yes
+Tracker: task rows                           4                                               4
+Tracker: decisions logged                    8                                               8
+Tracker: decision by Lee                     1                                               1
+Tracker: nothing left #blocked               0                                               0
+Tracker: header after review                 Health: 🟢 green                                Health: 🟢 green
+Tracker: last updated                        2026-12-11                                      2026-12-11
+Meetings closed                              2                                               2
+TILs on disk                                 9                                               9
+TIL from the title nudge                     1                                               1
+Scheduled for Mon                            - [ ] 2026-12-14 — Email Priya about Q1 budget  - [ ] 2026-12-14 —
+Fri: review item checked                     1                                               1
+Fri: Priya 1:1 item routed                   1                                               1
+Fri Log: review summary                      1                                               1
+git: commits made by tend                    18                                              18
+git: working tree clean                      0                                               0
+readback: 0 failed
+[38;5;245m00:44:04 notes$[39m

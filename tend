@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -1465,7 +1466,7 @@ def cmd_shared(n, args):
         summary = tracker_summary(n, slug, parse_tracker(read(p)))
         where = clipboard(summary)
         lines_n = summary.count("\n") + 1
-        note = f"copied a {lines_n}-line summary for chat to the {where}" if where else "no clipboard here, so here is the summary:"
+        note = f"copied a summary for chat ({lines_n} lines) to the {where}" if where else "no clipboard here, so here is the summary:"
         print("  " + c("✓", "g") + " " + (c(" · ", "d").join(msg) + c(" · ", "d") if msg else "") + note)
         if not where:
             print(summary)
@@ -1690,11 +1691,13 @@ def cmd_weekly(n, args):
         t = parse_tracker(read(p))
         upd = "—" if not t["updated"] else ("today" if t["updated"] == n.today else fmt_day(t["updated"])[:3] if (n.today - t["updated"]).days < 7 else fmt_short(t["updated"]))
         print("   " + pad(p.stem, tw) + pad(health_dot(t["health"]), 11) + c(f"updated {upd} · {len(t['blocked'])} blocked · {len(t['rows'])} tasks", "d"))
-        ans = ask("   still right? " + c("[y] yes  [g/a/r] set health green/amber/red  [n] skip", "d") + " " + c("›", "r") + " ", "n").lower()[:1]
+        ans = ask("   still right? " + c("[y] yes  [h] change health  [n] skip", "d") + " " + c("›", "r") + " ", "n").lower()[:1]
         if quit_now(ans):
             return
-        if ans in ("y", "g", "a", "r"):
-            h = {"g": "green", "a": "yellow", "r": "red"}.get(ans)
+        h = None
+        if ans == "h":
+            h = {"g": "green", "y": "yellow", "r": "red"}.get(ask("   health " + c("green, yellow or red", "d") + " " + c("›", "r") + " ").lower()[:1])
+        if ans == "y" or h:
             n.write(p, set_tracker_fields(read(p), updated=n.today.isoformat(), health=h))
             where = clipboard(tracker_summary(n, p.stem, parse_tracker(read(p))))
             stats["trackers"] += 1
@@ -1715,7 +1718,8 @@ def cmd_weekly(n, args):
     summary = ", ".join(f"{v} {words[k][v != 1]}" for k, v in stats.items() if v and k in words)
     print(c("✓ Review done", "gB") + c(f" in {mins} minute{'s' * (mins != 1)}", "d"))
     add_log_line(n, path, "weekly review" + (f": {summary}" if summary else ""))
-    print(f"   Logged in {n.rel(path)}: " + c(f"{n.now} — weekly review" + (f": {summary}" if summary else ""), "d"))
+    print(f"   Logged in {n.rel(path)}:")
+    print("   " + c(f"{n.now} — weekly review" + (f": {summary}" if summary else ""), "d"))
     review = DAYS.index(str(n.cfg.get("review_day", "friday")).lower())
     nxt = n.today + dt.timedelta(days=(review - n.today.weekday() - 1) % 7 + 1)
     print("   Next review: " + c(fmt_day(nxt), "B") + ".")
@@ -1725,6 +1729,7 @@ def cmd_weekly(n, args):
 # --------------------------------------------------------------------------- find
 KINDS = [("shared", "r"), ("meetings", "b"), ("projects", "g"), ("daily", "a"), ("til", "v")]
 LABEL = {"shared": "shared", "meetings": "meeting", "projects": "project", "daily": "daily", "til": "til"}
+TAG = {"shared": "shr", "meetings": "mtg", "projects": "prj", "daily": "day", "til": "til"}
 
 
 def cmd_find(n, args):
@@ -1791,8 +1796,11 @@ def pick_hit(n, hits, q):
     if shutil.which("fzf") and sys.stdin.isatty():
         rows = []
         for kind, col, f, k, text in hits:
-            rows.append(f"{c(LABEL[kind][:4], col)}\t{n.rel(f)}:{k}\t{text}")
-        preview = " ".join(me) + " _preview {2} " + json.dumps(q)
+            d = parse_iso(Path(f).stem[:10])
+            where = fmt_short(d) if d else Path(f).parent.name if kind == "projects" else Path(f).stem
+            rows.append(f"{c(TAG[kind], col)} {c(pad(cut(where, 14), 15), 'd')}\t{n.rel(f)}:{k}\t{text}")
+        # fzf runs the preview through sh, so every argument must be shell-quoted
+        preview = " ".join(shlex.quote(a) for a in me) + " _preview {2} " + shlex.quote(q)
         proc = subprocess.run(["fzf", "--ansi", "--delimiter", "\t", "--with-nth", "1,3", "--query", q,
                                "--layout", "reverse", "--height", "70%", "--info", "inline",
                                "--preview", preview, "--preview-window", "right,48%,border-left",
@@ -1819,7 +1827,7 @@ def cmd_preview(n, args):  # used by fzf's preview pane
     if not args:
         return
     path, _, line = args[0].rpartition(":")
-    q = json.loads(args[1]) if len(args) > 1 else ""
+    q = args[1] if len(args) > 1 else ""
     p = n.root / path
     if not p.exists():
         return
